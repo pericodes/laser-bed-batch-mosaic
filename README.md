@@ -2,7 +2,7 @@
 
 **Zero-dependency HTML, CSS & Vanilla JS tool to arrange batch items on a laser bed, optimize leftover space, customize multi-image layouts with margins and alignment, and export lossless high-DPI PNGs.**
 
-Ideal for laser engraving and cutting workflows (such as LaserGRBL or LightBurn) when you need to repeat multiple identical pieces in a single run, fit extra rotated pieces into remaining bed space, or assign sequential images across pieces with exact physical scale.
+Ideal for laser engraving and cutting workflows (such as LaserGRBL or LightBurn) when you need to repeat multiple identical pieces in a single run—like `3 × 5 cm` tags, keychains, or small plates on a `13 × 13 cm` bed—fit extra rotated pieces into remaining bed space, or assign sequential images across pieces with exact physical scale.
 
 ---
 
@@ -25,13 +25,22 @@ Ideal for laser engraving and cutting workflows (such as LaserGRBL or LightBurn)
 
 ---
 
-## Usage
+## Usage & Tips
 
-1. Open `index.html` (or your HTML file) directly in any modern browser—no `npm`, build step, or server required.
-2. Configure your **Laser Bed** size, origin corner, and spacing.
+1. Open the HTML file directly in any modern browser—no `npm`, build step, or server required.
+2. Configure your **Laser Bed** size, origin corner (`X=0, Y=0`), and piece spacing.
 3. Configure your **Piece** dimensions, fill/count mode, and optional **Space Optimization**.
 4. Drop or select one or more **Images**, adjust their piece counts, margins, fit, and alignment.
 5. Click **Descargar PNG Alta Res.** to generate a lossless PNG at your target DPI.
+
+- **Click any piece on the canvas** to rotate it `90°` individually; its assigned image, inner margins, and alignment rotate together with the piece.
+- **Use red (`#FF0000`) or black (`#000000`) export borders** when you want reference outlines in the exported PNG, or choose **Solo dibujos (sin líneas)** when only the engraving artwork is needed.
+
+---
+
+## GitHub Topics
+
+`laser-engraving` · `lasercutting` · `batch-processing` · `grid-layout` · `vanilla-js` · `canvas-export` · `lightburn` · `lasergrbl` · `zero-dependency`
 
 ---
 
