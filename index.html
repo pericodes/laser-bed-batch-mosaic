@@ -1,0 +1,2794 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaserBatch Studio — Gestor de Mosaicos y Grabado Láser</title>
+  <style>
+    :root {
+      --bg-app: #0f1115;
+      --bg-panel: #171a21;
+      --bg-card: #1f242e;
+      --bg-input: #12151b;
+      --border-subtle: #2b3240;
+      --border-focus: #f59e0b;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --info: #3b82f6;
+      --info-soft: rgba(59, 130, 246, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1040px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+      }
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: grid;
+      place-items: center;
+      color: #0f1115;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1040px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+    }
+
+    /* Sidebar Controls */
+    .sidebar {
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      padding: 16px;
+      overflow-y: auto;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (max-width: 1040px) {
+      .sidebar {
+        height: auto;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+    }
+
+    .section-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+
+    .section-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    select {
+      font-family: var(--font-sans);
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+    }
+
+    input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+      user-select: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #0f1115;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      border-color: #4b5563;
+      background-color: #252b37;
+    }
+
+    .btn-danger {
+      background-color: var(--danger-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .btn-xs {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Origin Selector Grid */
+    .origin-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .origin-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .origin-btn:hover {
+      border-color: #4b5563;
+      color: var(--text-primary);
+    }
+
+    .origin-btn.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .corner-dot {
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid currentColor;
+      border-radius: 2px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .corner-dot::after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background-color: currentColor;
+      border-radius: 1px;
+    }
+
+    .corner-bl::after {
+      bottom: 1px;
+      left: 1px;
+    }
+
+    .corner-br::after {
+      bottom: 1px;
+      right: 1px;
+    }
+
+    .corner-tl::after {
+      top: 1px;
+      left: 1px;
+    }
+
+    .corner-tr::after {
+      top: 1px;
+      right: 1px;
+    }
+
+    /* Checkbox / Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row span {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .toggle-row small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed #4b5563;
+      background-color: rgba(18, 21, 27, 0.65);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .dropzone-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .dropzone-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Image Layer Cards */
+    .image-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .image-item {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .image-item-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .image-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-subtle);
+      object-fit: contain;
+      flex-shrink: 0;
+      padding: 2px;
+    }
+
+    .image-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .image-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .image-dims {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .pill-info {
+      background-color: var(--info-soft);
+      color: #93c5fd;
+    }
+
+    .pill-warn {
+      background-color: var(--danger-soft);
+      color: #fca5a5;
+    }
+
+    .pill-ok {
+      background-color: var(--success-soft);
+      color: #6ee7b7;
+    }
+
+    /* Alignment segmented controls */
+    .align-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background-color: var(--bg-panel);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .align-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.12s;
+      font-family: var(--font-sans);
+    }
+
+    .align-btn:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .align-btn.active {
+      background-color: var(--accent);
+      color: #0f1115;
+    }
+
+    /* Preview Area */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      background-color: #0b0d10;
+      background-image: radial-gradient(#1f242e 1px, transparent 1px);
+      background-size: 20px 20px;
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1040px) {
+      .preview-stage {
+        height: auto;
+        min-height: 460px;
+      }
+    }
+
+    .preview-toolbar {
+      background-color: rgba(23, 26, 33, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .stats-bar strong {
+      color: var(--text-primary);
+    }
+
+    .canvas-viewport {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 28px 48px 28px;
+      overflow: auto;
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      box-shadow: var(--shadow-lg);
+      border-radius: 4px;
+      background-color: transparent;
+      line-height: 0;
+    }
+
+    canvas#previewCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+
+    .preview-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(23, 26, 33, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .alert-box {
+      background-color: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .alert-box.visible {
+      display: block;
+    }
+
+    /* Export Controls */
+    .export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .config-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-right: 8px;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.12s;
+      font-family: var(--font-sans);
+      letter-spacing: 0.03em;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .lang-btn.active {
+      background-color: var(--accent);
+      color: #0f1115;
+    }
+
+    .export-bar select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #1f2937;
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>LaserBatch Studio</h1>
+        <span data-i18n="brandSubtitle">Generador de Mosaicos y Grabado Láser</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="es">ES</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+
+      <div class="config-bar">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnSaveConfig" data-i18n="btnSaveConfig" data-i18n-title="titleSaveConfig" title="Guardar configuración actual en este navegador">💾 Guardar Config.</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnLoadConfig" data-i18n="btnLoadConfig" data-i18n-title="titleLoadConfig" title="Cargar configuración guardada">📂 Cargar Guardada</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnExportConfig" data-i18n="btnExportConfig" data-i18n-title="titleExportConfig" title="Descargar archivo JSON con tablero, piezas e imágenes">📤 Exportar JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnImportConfig" data-i18n="btnImportConfig" data-i18n-title="titleImportConfig" title="Importar configuración desde archivo JSON">📥 Importar JSON</button>
+        <input type="file" id="configFileInput" accept=".json,application/json" hidden />
+      </div>
+
+      <div class="export-bar">
+        <select id="exportDpi" data-i18n-title="titleExportDpi" title="Resolución de salida para software láser (LaserGRBL / LightBurn)">
+          <option value="254" data-i18n="dpi254">254 DPI (10 px/mm - LaserGRBL)</option>
+          <option value="300" selected data-i18n="dpi300">300 DPI (Alta calidad)</option>
+          <option value="600" data-i18n="dpi600">600 DPI (Ultra detalle)</option>
+          <option value="1000" data-i18n="dpi1000">1000 DPI (Máxima precisión)</option>
+        </select>
+        <select id="exportLinesMode" data-i18n-title="titleExportLines" title="Incluir contornos de corte en el PNG exportado">
+          <option value="none" data-i18n="linesNone">PNG: Solo dibujos (sin líneas)</option>
+          <option value="red" data-i18n="linesRed">PNG: Dibujos + líneas rojas (#FF0000)</option>
+          <option value="black" data-i18n="linesBlack">PNG: Dibujos + líneas negras (#000000)</option>
+        </select>
+        <select id="exportBgMode" data-i18n-title="titleExportBg" title="Color de fondo del archivo exportado">
+          <option value="white" data-i18n="bgWhite">Fondo Blanco</option>
+          <option value="transparent" data-i18n="bgTransparent">Fondo Transparente</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="btnExportPng" data-i18n="btnExportPng">
+          ⬇ Descargar PNG Alta Res.
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Configuration Sidebar -->
+    <aside class="sidebar">
+
+      <!-- 1. Printer Area -->
+      <section class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="step-badge">1</span>
+            <span data-i18n="sectionBoardTitle">Área de Impresión</span>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" class="btn btn-secondary btn-xs" id="btnResetBoard" data-i18n="btnReset" data-i18n-title="titleResetBoard" title="Restablecer valores del tablero">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="boardWidth" data-i18n="labelBoardWidth">Ancho tablero (cm)</label>
+            <input type="number" id="boardWidth" value="13" min="1" max="200" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="boardHeight" data-i18n="labelBoardHeight">Alto tablero (cm)</label>
+            <input type="number" id="boardHeight" value="13" min="1" max="200" step="0.1" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="field">
+            <label for="pieceGap" data-i18n="labelPieceGap">Separación piezas (mm)</label>
+            <input type="number" id="pieceGap" value="2" min="0" max="50" step="0.5" />
+          </div>
+          <div class="field">
+            <label for="boardPadding" data-i18n="labelBoardPadding">Margen borde (mm)</label>
+            <input type="number" id="boardPadding" value="0" min="0" max="50" step="0.5" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 10px;">
+          <label data-i18n="labelOrigin">Punto de inicio (Origen X=0, Y=0)</label>
+          <div class="origin-selector" id="originSelector">
+            <button type="button" class="origin-btn" data-origin="top-left">
+              <span class="corner-dot corner-tl"></span> <span data-i18n="originTopLeft">Sup. Izquierda</span>
+            </button>
+            <button type="button" class="origin-btn" data-origin="top-right">
+              <span class="corner-dot corner-tr"></span> <span data-i18n="originTopRight">Sup. Derecha</span>
+            </button>
+            <button type="button" class="origin-btn active" data-origin="bottom-left">
+              <span class="corner-dot corner-bl"></span> <span data-i18n="originBottomLeft">Inf. Izquierda</span>
+            </button>
+            <button type="button" class="origin-btn" data-origin="bottom-right">
+              <span class="corner-dot corner-br"></span> <span data-i18n="originBottomRight">Inf. Derecha</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Objects / Pieces -->
+      <section class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="step-badge">2</span>
+            <span data-i18n="sectionPiecesTitle">Piezas (Objetos)</span>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" class="btn btn-secondary btn-xs" id="btnRotateAllPieces" data-i18n="btnRotateAll" data-i18n-title="titleRotateAll" title="Intercambiar ancho y largo de todas las piezas">
+              ↻ Girar 90°
+            </button>
+            <button type="button" class="btn btn-secondary btn-xs" id="btnResetPieces" data-i18n="btnReset" data-i18n-title="titleResetPieces" title="Restablecer medidas de las piezas">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="pieceWidth" data-i18n="labelPieceWidth">Ancho pieza (cm)</label>
+            <input type="number" id="pieceWidth" value="3" min="0.2" max="200" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="pieceHeight" data-i18n="labelPieceHeight">Largo pieza (cm)</label>
+            <input type="number" id="pieceHeight" value="5" min="0.2" max="200" step="0.1" />
+          </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <label class="toggle-row" for="fillBoardCheck">
+            <div>
+              <span data-i18n="fillBoardTitle">Rellenar tablero hasta completar</span>
+              <small data-i18n="fillBoardSub">Calcula automáticamente el máximo que cabe</small>
+            </div>
+            <input type="checkbox" id="fillBoardCheck" checked />
+          </label>
+
+          <label class="toggle-row" for="optimizeSpaceCheck">
+            <div>
+              <span data-i18n="optimizeSpaceTitle">Optimizar espacio</span>
+              <small data-i18n="optimizeSpaceSub">Respeta las piezas actuales y añade extras giradas 90°</small>
+            </div>
+            <input type="checkbox" id="optimizeSpaceCheck" />
+          </label>
+        </div>
+
+        <div class="grid-2" style="margin-top: 8px;">
+          <div class="field">
+            <label for="pieceCount" data-i18n="labelPieceCount">Cantidad a crear</label>
+            <input type="number" id="pieceCount" value="8" min="1" max="500" step="1" disabled />
+          </div>
+          <div class="field">
+            <label data-i18n="labelMaxCapacity">Capacidad máxima</label>
+            <input type="text" id="maxCapacityDisplay" value="8 piezas" disabled />
+          </div>
+        </div>
+
+        <div class="alert-box" id="pieceWarning"></div>
+      </section>
+
+      <!-- 3. Images & Assignment -->
+      <section class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="step-badge">3</span>
+            <span data-i18n="sectionImagesTitle">Imágenes y Asignación</span>
+          </div>
+          <div class="section-header-actions">
+            <span class="pill-badge pill-info" id="assignedSummaryPill">0 / 8 asig.</span>
+            <button type="button" class="btn btn-secondary btn-xs" id="btnResetImages" data-i18n="btnReset" data-i18n-title="titleResetImages" title="Eliminar todas las imágenes">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-title" data-i18n="dropzoneTitle">+ Añadir imagen o varias imágenes a la vez</div>
+          <div class="dropzone-sub" data-i18n="dropzoneSub">Haz clic o arrastra PNG, JPG, SVG, WebP (ocuparán piezas sucesivas)</div>
+          <input type="file" id="imageFileInput" accept="image/*" multiple hidden />
+        </div>
+
+        <div class="image-list" id="imageList"></div>
+      </section>
+
+    </aside>
+
+    <!-- Right Live Preview Area -->
+    <section class="preview-stage">
+      <div class="preview-toolbar">
+        <div class="toolbar-group">
+          <label class="toggle-row" style="padding: 0;">
+            <input type="checkbox" id="showPieceLines" checked />
+            <span data-i18n="togglePieceLines">Ver líneas de piezas</span>
+          </label>
+
+          <label class="toggle-row" style="padding: 0;">
+            <input type="checkbox" id="showRulers" checked />
+            <span data-i18n="toggleRulers">Ver reglas (cm)</span>
+          </label>
+
+          <label class="toggle-row" style="padding: 0;">
+            <input type="checkbox" id="showPieceNumbers" checked />
+            <span data-i18n="togglePieceNumbers">Ver nº de pieza</span>
+          </label>
+        </div>
+
+        <div class="stats-bar" id="statsBar">
+          <span>Tablero: <strong>13×13 cm</strong></span>
+          <span>•</span>
+          <span>Piezas: <strong>8</strong></span>
+          <span>•</span>
+          <span>Salida PNG: <strong id="outputPixelsInfo">1535×1535 px</strong></span>
+        </div>
+      </div>
+
+      <div class="canvas-viewport" id="canvasViewport">
+        <div class="canvas-wrapper">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="preview-hint" data-i18n="previewHint">
+        💡 Haz clic sobre cualquier pieza en el tablero para girarla 90° individualmente (la imagen rotará con ella)
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'laserbatch_studio_saved_config_v1';
+      const LANG_STORAGE_KEY = 'laserbatch_studio_lang_v1';
+      const RULER_SIZE = 30;
+
+      const TRANSLATIONS = {
+        es: {
+          pageTitle: 'LaserBatch Studio — Gestor de Mosaicos y Grabado Láser',
+          brandSubtitle: 'Generador de Mosaicos y Grabado Láser',
+          btnSaveConfig: '💾 Guardar Config.',
+          titleSaveConfig: 'Guardar configuración actual en este navegador',
+          btnLoadConfig: '📂 Cargar Guardada',
+          titleLoadConfig: 'Cargar configuración guardada',
+          btnExportConfig: '📤 Exportar JSON',
+          titleExportConfig: 'Descargar archivo JSON con tablero, piezas e imágenes',
+          btnImportConfig: '📥 Importar JSON',
+          titleImportConfig: 'Importar configuración desde archivo JSON',
+          titleExportDpi: 'Resolución de salida para software láser (LaserGRBL / LightBurn)',
+          dpi254: '254 DPI (10 px/mm - LaserGRBL)',
+          dpi300: '300 DPI (Alta calidad)',
+          dpi600: '600 DPI (Ultra detalle)',
+          dpi1000: '1000 DPI (Máxima precisión)',
+          titleExportLines: 'Incluir contornos de corte en el PNG exportado',
+          linesNone: 'PNG: Solo dibujos (sin líneas)',
+          linesRed: 'PNG: Dibujos + líneas rojas (#FF0000)',
+          linesBlack: 'PNG: Dibujos + líneas negras (#000000)',
+          titleExportBg: 'Color de fondo del archivo exportado',
+          bgWhite: 'Fondo Blanco',
+          bgTransparent: 'Fondo Transparente',
+          btnExportPng: '⬇ Descargar PNG Alta Res.',
+          sectionBoardTitle: 'Área de Impresión',
+          btnReset: '↺ Reset',
+          titleResetBoard: 'Restablecer valores del tablero',
+          labelBoardWidth: 'Ancho tablero (cm)',
+          labelBoardHeight: 'Alto tablero (cm)',
+          labelPieceGap: 'Separación piezas (mm)',
+          labelBoardPadding: 'Margen borde (mm)',
+          labelOrigin: 'Punto de inicio (Origen X=0, Y=0)',
+          originTopLeft: 'Sup. Izquierda',
+          originTopRight: 'Sup. Derecha',
+          originBottomLeft: 'Inf. Izquierda',
+          originBottomRight: 'Inf. Derecha',
+          sectionPiecesTitle: 'Piezas (Objetos)',
+          btnRotateAll: '↻ Girar 90°',
+          titleRotateAll: 'Intercambiar ancho y largo de todas las piezas',
+          titleResetPieces: 'Restablecer medidas de las piezas',
+          labelPieceWidth: 'Ancho pieza (cm)',
+          labelPieceHeight: 'Largo pieza (cm)',
+          fillBoardTitle: 'Rellenar tablero hasta completar',
+          fillBoardSub: 'Calcula automáticamente el máximo que cabe',
+          optimizeSpaceTitle: 'Optimizar espacio',
+          optimizeSpaceSub: 'Respeta las piezas actuales y añade extras giradas 90°',
+          labelPieceCount: 'Cantidad a crear',
+          labelMaxCapacity: 'Capacidad máxima',
+          sectionImagesTitle: 'Imágenes y Asignación',
+          titleResetImages: 'Eliminar todas las imágenes',
+          dropzoneTitle: '+ Añadir imagen o varias imágenes a la vez',
+          dropzoneSub: 'Haz clic o arrastra PNG, JPG, SVG, WebP (ocuparán piezas sucesivas)',
+          togglePieceLines: 'Ver líneas de piezas',
+          toggleRulers: 'Ver reglas (cm)',
+          togglePieceNumbers: 'Ver nº de pieza',
+          previewHint: '💡 Haz clic sobre cualquier pieza en el tablero para girarla 90° individualmente (la imagen rotará con ella)',
+          piecesCount: ({ count }) => `${count} ${count === 1 ? 'pieza' : 'piezas'}`,
+          pieceExceedsWarning: '⚠️ La pieza supera el área útil del tablero.',
+          assignedSummary: ({ assigned, total }) => `${assigned} / ${total} asig.`,
+          statsBoard: 'Tablero',
+          statsPieces: 'Piezas',
+          statsPngOut: ({ dpi }) => `Salida PNG (${dpi} DPI)`,
+          removeImageTitle: 'Quitar imagen',
+          applyToPieces: 'Aplicar a piezas',
+          availCount: ({ max }) => `disp: ${max}`,
+          pieceFit: 'Ajuste en pieza',
+          fitContain: 'Ajustar (mantener proporción)',
+          fitStretch: 'Rellenar (deformar)',
+          fitCover: 'Cubrir (recortar exceso)',
+          alignHLabel: 'Alineación horizontal',
+          alignLeft: 'Izquierda',
+          alignLeftTitle: 'Ajustar a la izquierda',
+          alignCenter: 'Centro',
+          alignCenterHTitle: 'Centrar horizontalmente',
+          alignRight: 'Derecha',
+          alignRightTitle: 'Ajustar a la derecha',
+          alignVLabel: 'Alineación vertical',
+          alignTop: 'Arriba',
+          alignTopTitle: 'Ajustar arriba',
+          alignMiddle: 'Centro',
+          alignCenterVTitle: 'Centrar verticalmente',
+          alignBottom: 'Abajo',
+          alignBottomTitle: 'Ajustar abajo',
+          innerMargins: 'Márgenes interiores (mm)',
+          equalMarginsBtn: 'Igualar 4 lados',
+          equalMarginsTitle: 'Igualar todos los márgenes al valor superior',
+          marginTop: 'Sup.',
+          marginBottom: 'Inf.',
+          marginLeft: 'Izq.',
+          marginRight: 'Der.',
+          rotateImgBtn: ({ deg }) => `↻ Rotar (${deg}°)`,
+          rotateImgTitle: 'Rotar imagen 90°',
+          flipImgBtn: ({ on }) => `⇄ Espejo ${on ? 'ON' : ''}`,
+          flipImgTitle: 'Espejo horizontal',
+          freeAfterThis: 'Libres tras esta:',
+          toastNoSpaceRotate: '⚠️ No hay espacio suficiente hacia el borde para girar esta pieza.',
+          toastOverlapRotate: '⚠️ La pieza girada se superpondría con otra pieza.',
+          toastNoFreePieces: ({ count }) => `⚠️ Sin piezas libres para ${count} ${count === 1 ? 'imagen' : 'imágenes'} (asignadas a 0).`,
+          toastImagesAdded: ({ count }) => `✅ ${count} imágenes añadidas a piezas sucesivas.`,
+          toastPngError: '❌ Error al generar la imagen PNG.',
+          toastPngExported: ({ w, h, dpi }) => `✅ PNG exportado (${w}×${h} px a ${dpi} DPI)`,
+          toastInvalidConfig: '❌ Formato de configuración no válido.',
+          sourceDefault: 'Configuración',
+          sourceSaved: 'Configuración guardada',
+          sourceImported: 'Configuración importada',
+          toastConfigLoaded: ({ source }) => `✅ ${source} cargada correctamente.`,
+          toastConfigLoadedImages: ({ source, count }) => `✅ ${source} cargada con ${count} ${count === 1 ? 'imagen' : 'imágenes'}.`,
+          toastConfigLoadedPartial: ({ source }) => `⚠️ ${source} cargada (algunas imágenes no pudieron leerse).`,
+          toastSavedLocal: '💾 Configuración guardada en este navegador.',
+          toastSaveLocalError: '⚠️ No se pudo guardar en el navegador (imágenes demasiado pesadas). Usa Exportar JSON.',
+          toastNoSavedLocal: 'ℹ️ No hay ninguna configuración guardada previamente.',
+          toastReadLocalError: '❌ Error al leer la configuración guardada.',
+          toastJsonExported: '📤 Archivo JSON de configuración exportado.',
+          toastBoardReset: '↺ Área de impresión restablecida.',
+          toastPiecesReset: '↺ Configuración de piezas restablecida.',
+          toastImagesCleared: '↺ Imágenes eliminadas.',
+          toastInvalidJson: '❌ El archivo seleccionado no es un JSON válido.',
+          exportFilePrefix: 'laser-mosaico'
+        },
+        en: {
+          pageTitle: 'LaserBatch Studio — Laser Bed Batch & Mosaic Layout',
+          brandSubtitle: 'Laser Bed Mosaic & Batch Generator',
+          btnSaveConfig: '💾 Save Config',
+          titleSaveConfig: 'Save current configuration in this browser',
+          btnLoadConfig: '📂 Load Saved',
+          titleLoadConfig: 'Load saved configuration',
+          btnExportConfig: '📤 Export JSON',
+          titleExportConfig: 'Download JSON file with bed, pieces, and images',
+          btnImportConfig: '📥 Import JSON',
+          titleImportConfig: 'Import configuration from JSON file',
+          titleExportDpi: 'Output resolution for laser software (LaserGRBL / LightBurn)',
+          dpi254: '254 DPI (10 px/mm - LaserGRBL)',
+          dpi300: '300 DPI (High quality)',
+          dpi600: '600 DPI (Ultra detail)',
+          dpi1000: '1000 DPI (Max precision)',
+          titleExportLines: 'Include cut outlines in the exported PNG',
+          linesNone: 'PNG: Artwork only (no lines)',
+          linesRed: 'PNG: Artwork + red lines (#FF0000)',
+          linesBlack: 'PNG: Artwork + black lines (#000000)',
+          titleExportBg: 'Background color of the exported file',
+          bgWhite: 'White Background',
+          bgTransparent: 'Transparent Background',
+          btnExportPng: '⬇ Download High-Res PNG',
+          sectionBoardTitle: 'Laser Bed Area',
+          btnReset: '↺ Reset',
+          titleResetBoard: 'Reset bed values',
+          labelBoardWidth: 'Bed width (cm)',
+          labelBoardHeight: 'Bed height (cm)',
+          labelPieceGap: 'Piece gap (mm)',
+          labelBoardPadding: 'Edge margin (mm)',
+          labelOrigin: 'Start point (Origin X=0, Y=0)',
+          originTopLeft: 'Top Left',
+          originTopRight: 'Top Right',
+          originBottomLeft: 'Bottom Left',
+          originBottomRight: 'Bottom Right',
+          sectionPiecesTitle: 'Pieces (Items)',
+          btnRotateAll: '↻ Rotate 90°',
+          titleRotateAll: 'Swap width and height of all pieces',
+          titleResetPieces: 'Reset piece settings',
+          labelPieceWidth: 'Piece width (cm)',
+          labelPieceHeight: 'Piece height (cm)',
+          fillBoardTitle: 'Fill bed to capacity',
+          fillBoardSub: 'Automatically calculates the maximum that fits',
+          optimizeSpaceTitle: 'Optimize space',
+          optimizeSpaceSub: 'Keeps current pieces and packs extra 90°-rotated ones',
+          labelPieceCount: 'Quantity to create',
+          labelMaxCapacity: 'Max capacity',
+          sectionImagesTitle: 'Images & Assignment',
+          titleResetImages: 'Remove all images',
+          dropzoneTitle: '+ Add one or multiple images at once',
+          dropzoneSub: 'Click or drag PNG, JPG, SVG, WebP (assigned to consecutive pieces)',
+          togglePieceLines: 'Show piece lines',
+          toggleRulers: 'Show rulers (cm)',
+          togglePieceNumbers: 'Show piece #',
+          previewHint: '💡 Click any piece on the bed to rotate it 90° individually (the image rotates with it)',
+          piecesCount: ({ count }) => `${count} ${count === 1 ? 'piece' : 'pieces'}`,
+          pieceExceedsWarning: '⚠️ Piece exceeds the usable bed area.',
+          assignedSummary: ({ assigned, total }) => `${assigned} / ${total} assigned`,
+          statsBoard: 'Bed',
+          statsPieces: 'Pieces',
+          statsPngOut: ({ dpi }) => `PNG Output (${dpi} DPI)`,
+          removeImageTitle: 'Remove image',
+          applyToPieces: 'Apply to pieces',
+          availCount: ({ max }) => `avail: ${max}`,
+          pieceFit: 'Piece fit',
+          fitContain: 'Contain (keep aspect)',
+          fitStretch: 'Stretch (fill)',
+          fitCover: 'Cover (crop excess)',
+          alignHLabel: 'Horizontal alignment',
+          alignLeft: 'Left',
+          alignLeftTitle: 'Align left',
+          alignCenter: 'Center',
+          alignCenterHTitle: 'Center horizontally',
+          alignRight: 'Right',
+          alignRightTitle: 'Align right',
+          alignVLabel: 'Vertical alignment',
+          alignTop: 'Top',
+          alignTopTitle: 'Align top',
+          alignMiddle: 'Middle',
+          alignCenterVTitle: 'Center vertically',
+          alignBottom: 'Bottom',
+          alignBottomTitle: 'Align bottom',
+          innerMargins: 'Inner margins (mm)',
+          equalMarginsBtn: 'Match all 4',
+          equalMarginsTitle: 'Set all margins to top value',
+          marginTop: 'Top',
+          marginBottom: 'Bot.',
+          marginLeft: 'Left',
+          marginRight: 'Right',
+          rotateImgBtn: ({ deg }) => `↻ Rotate (${deg}°)`,
+          rotateImgTitle: 'Rotate image 90°',
+          flipImgBtn: ({ on }) => `⇄ Flip ${on ? 'ON' : ''}`,
+          flipImgTitle: 'Horizontal mirror',
+          freeAfterThis: 'Free after this:',
+          toastNoSpaceRotate: '⚠️ Not enough space toward the edge to rotate this piece.',
+          toastOverlapRotate: '⚠️ The rotated piece would overlap another piece.',
+          toastNoFreePieces: ({ count }) => `⚠️ No free pieces for ${count} ${count === 1 ? 'image' : 'images'} (set to 0).`,
+          toastImagesAdded: ({ count }) => `✅ ${count} images added to consecutive pieces.`,
+          toastPngError: '❌ Error generating PNG image.',
+          toastPngExported: ({ w, h, dpi }) => `✅ PNG exported (${w}×${h} px at ${dpi} DPI)`,
+          toastInvalidConfig: '❌ Invalid configuration format.',
+          sourceDefault: 'Configuration',
+          sourceSaved: 'Saved configuration',
+          sourceImported: 'Imported configuration',
+          toastConfigLoaded: ({ source }) => `✅ ${source} loaded successfully.`,
+          toastConfigLoadedImages: ({ source, count }) => `✅ ${source} loaded with ${count} ${count === 1 ? 'image' : 'images'}.`,
+          toastConfigLoadedPartial: ({ source }) => `⚠️ ${source} loaded (some images could not be read).`,
+          toastSavedLocal: '💾 Configuration saved in this browser.',
+          toastSaveLocalError: '⚠️ Could not save in browser (images too large). Use Export JSON.',
+          toastNoSavedLocal: 'ℹ️ No previously saved configuration found.',
+          toastReadLocalError: '❌ Error reading saved configuration.',
+          toastJsonExported: '📤 JSON configuration file exported.',
+          toastBoardReset: '↺ Laser bed area reset.',
+          toastPiecesReset: '↺ Piece settings reset.',
+          toastImagesCleared: '↺ Images cleared.',
+          toastInvalidJson: '❌ Selected file is not valid JSON.',
+          exportFilePrefix: 'laser-mosaic'
+        }
+      };
+
+      function detectInitialLanguage() {
+        try {
+          const saved = localStorage.getItem(LANG_STORAGE_KEY);
+          if (saved === 'es' || saved === 'en') return saved;
+        } catch (_) {}
+        const nav = (navigator.language || 'es').toLowerCase();
+        return nav.startsWith('es') ? 'es' : 'en';
+      }
+
+      const DEFAULT_BOARD = {
+        boardWidth: 13,
+        boardHeight: 13,
+        pieceGap: 2,
+        boardPadding: 0,
+        origin: 'bottom-left'
+      };
+
+      const DEFAULT_PIECES = {
+        pieceWidth: 3,
+        pieceHeight: 5,
+        fillBoard: true,
+        optimizeSpace: false,
+        requestedCount: 8
+      };
+
+      // Application State
+      const state = {
+        lang: detectInitialLanguage(),
+        ...DEFAULT_BOARD,
+        ...DEFAULT_PIECES,
+        showPieceLines: true,
+        showRulers: true,
+        showPieceNumbers: true,
+        exportDpi: 300,
+        exportLinesMode: 'none',
+        exportBgMode: 'white',
+        cells: [],
+        images: []
+      };
+
+      let nextImageId = 1;
+
+      function t(key, params = {}) {
+        const dict = TRANSLATIONS[state.lang] || TRANSLATIONS.es;
+        const entry = dict[key] ?? TRANSLATIONS.es[key] ?? key;
+        return typeof entry === 'function' ? entry(params) : entry;
+      }
+
+      function applyTranslations() {
+        document.documentElement.lang = state.lang;
+        document.title = t('pageTitle');
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          el.textContent = t(el.dataset.i18n);
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+          el.title = t(el.dataset.i18nTitle);
+        });
+        if (els.langSwitch) {
+          els.langSwitch.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.lang === state.lang);
+          });
+        }
+      }
+
+      function setLanguage(lang) {
+        if (lang !== 'es' && lang !== 'en') return;
+        state.lang = lang;
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, lang);
+        } catch (_) {}
+        applyTranslations();
+        recalculateGrid(true);
+      }
+
+      // DOM Elements
+      const els = {
+        langSwitch: document.getElementById('langSwitch'),
+        canvasViewport: document.getElementById('canvasViewport'),
+        boardWidth: document.getElementById('boardWidth'),
+        boardHeight: document.getElementById('boardHeight'),
+        pieceGap: document.getElementById('pieceGap'),
+        boardPadding: document.getElementById('boardPadding'),
+        originSelector: document.getElementById('originSelector'),
+        pieceWidth: document.getElementById('pieceWidth'),
+        pieceHeight: document.getElementById('pieceHeight'),
+        fillBoardCheck: document.getElementById('fillBoardCheck'),
+        optimizeSpaceCheck: document.getElementById('optimizeSpaceCheck'),
+        pieceCount: document.getElementById('pieceCount'),
+        maxCapacityDisplay: document.getElementById('maxCapacityDisplay'),
+        pieceWarning: document.getElementById('pieceWarning'),
+        btnRotateAllPieces: document.getElementById('btnRotateAllPieces'),
+        btnResetBoard: document.getElementById('btnResetBoard'),
+        btnResetPieces: document.getElementById('btnResetPieces'),
+        btnResetImages: document.getElementById('btnResetImages'),
+        btnSaveConfig: document.getElementById('btnSaveConfig'),
+        btnLoadConfig: document.getElementById('btnLoadConfig'),
+        btnExportConfig: document.getElementById('btnExportConfig'),
+        btnImportConfig: document.getElementById('btnImportConfig'),
+        configFileInput: document.getElementById('configFileInput'),
+        dropzone: document.getElementById('dropzone'),
+        imageFileInput: document.getElementById('imageFileInput'),
+        imageList: document.getElementById('imageList'),
+        assignedSummaryPill: document.getElementById('assignedSummaryPill'),
+        showPieceLines: document.getElementById('showPieceLines'),
+        showRulers: document.getElementById('showRulers'),
+        showPieceNumbers: document.getElementById('showPieceNumbers'),
+        statsBar: document.getElementById('statsBar'),
+        previewCanvas: document.getElementById('previewCanvas'),
+        exportDpi: document.getElementById('exportDpi'),
+        exportLinesMode: document.getElementById('exportLinesMode'),
+        exportBgMode: document.getElementById('exportBgMode'),
+        btnExportPng: document.getElementById('btnExportPng'),
+        toast: document.getElementById('toast')
+      };
+
+      const ctx = els.previewCanvas.getContext('2d');
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, 2800);
+      }
+
+      function clampPositive(val, fallback) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) && n > 0 ? n : fallback;
+      }
+
+      function clampNonNegative(val, fallback) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) && n >= 0 ? n : fallback;
+      }
+
+      function rectsOverlap(a, b, eps = 1e-6) {
+        return !(
+          a.x + a.w <= b.x + eps ||
+          b.x + b.w <= a.x + eps ||
+          a.y + a.h <= b.y + eps ||
+          b.y + b.h <= a.y + eps
+        );
+      }
+
+      function mapPointFromOrigin(ox, oy, w, h, bw, bh, origin) {
+        let x = ox;
+        let y = oy;
+        if (origin === 'bottom-left') {
+          x = ox;
+          y = bh - oy - h;
+        } else if (origin === 'bottom-right') {
+          x = bw - ox - w;
+          y = bh - oy - h;
+        } else if (origin === 'top-left') {
+          x = ox;
+          y = oy;
+        } else if (origin === 'top-right') {
+          x = bw - ox - w;
+          y = oy;
+        }
+        return { x, y };
+      }
+
+      function buildBaseGrid(bw, bh, pw, ph, gap, pad, origin) {
+        const usableW = bw - pad * 2;
+        const usableH = bh - pad * 2;
+        const baseCells = [];
+
+        if (usableW >= pw - 1e-6 && usableH >= ph - 1e-6) {
+          const cols = Math.floor((usableW + gap + 1e-6) / (pw + gap));
+          const rows = Math.floor((usableH + gap + 1e-6) / (ph + gap));
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const ox = pad + c * (pw + gap);
+              const oy = pad + r * (ph + gap);
+              const pos = mapPointFromOrigin(ox, oy, pw, ph, bw, bh, origin);
+              baseCells.push({
+                x: pos.x,
+                y: pos.y,
+                w: pw,
+                h: ph,
+                rotated: false,
+                isExtra: false
+              });
+            }
+          }
+        }
+        return baseCells;
+      }
+
+      function generateOptimalCells() {
+        const bw = state.boardWidth;
+        const bh = state.boardHeight;
+        const pw = state.pieceWidth;
+        const ph = state.pieceHeight;
+        const gap = state.pieceGap / 10;
+        const pad = state.boardPadding / 10;
+        const origin = state.origin;
+
+        const baseCells = buildBaseGrid(bw, bh, pw, ph, gap, pad, origin);
+
+        if (!state.optimizeSpace || Math.abs(pw - ph) < 1e-6) {
+          return baseCells;
+        }
+
+        const rw = ph;
+        const rh = pw;
+        const allCells = [...baseCells];
+
+        // Scan leftover space in origin-aligned coordinates and pack 90°-rotated pieces
+        // without moving or altering any existing base piece.
+        const stepX = 0.05;
+        const stepY = 0.05;
+        const maxOx = bw - pad - rw + 1e-6;
+        const maxOy = bh - pad - rh + 1e-6;
+
+        for (let oy = pad; oy <= maxOy; oy += stepY) {
+          for (let ox = pad; ox <= maxOx; ox += stepX) {
+            const pos = mapPointFromOrigin(ox, oy, rw, rh, bw, bh, origin);
+            const candidate = {
+              x: pos.x,
+              y: pos.y,
+              w: rw,
+              h: rh,
+              rotated: true,
+              isExtra: true
+            };
+
+            const paddedCandidate = {
+              x: candidate.x - gap + 1e-5,
+              y: candidate.y - gap + 1e-5,
+              w: candidate.w + gap * 2 - 2e-5,
+              h: candidate.h + gap * 2 - 2e-5
+            };
+
+            let collides = false;
+            for (let i = 0; i < allCells.length; i++) {
+              if (rectsOverlap(paddedCandidate, allCells[i])) {
+                collides = true;
+                break;
+              }
+            }
+
+            if (!collides) {
+              allCells.push(candidate);
+              ox += rw + gap - stepX;
+            }
+          }
+        }
+
+        return allCells;
+      }
+
+      function recalculateGrid(preserveManualRotations = false) {
+        const bw = state.boardWidth;
+        const bh = state.boardHeight;
+        const pw = state.pieceWidth;
+        const ph = state.pieceHeight;
+        const gap = state.pieceGap / 10;
+        const pad = state.boardPadding / 10;
+
+        const usableW = bw - pad * 2;
+        const usableH = bh - pad * 2;
+
+        const minDim = Math.min(pw, ph);
+        const maxDim = Math.max(pw, ph);
+        const canFitNormal = usableW >= pw - 1e-6 && usableH >= ph - 1e-6;
+        const canFitRotated = state.optimizeSpace && usableW >= minDim - 1e-6 && usableH >= maxDim - 1e-6;
+
+        if (!canFitNormal && !canFitRotated) {
+          state.cells = [];
+          els.maxCapacityDisplay.value = t('piecesCount', { count: 0 });
+          els.pieceCount.max = 1;
+          els.pieceCount.value = 0;
+          els.pieceWarning.textContent = t('pieceExceedsWarning');
+          els.pieceWarning.classList.add('visible');
+          syncImageQuantitiesWithBoard();
+          renderImageList();
+          updateStats();
+          renderPreview();
+          return;
+        }
+
+        els.pieceWarning.classList.remove('visible');
+
+        const candidateCells = generateOptimalCells();
+        const maxCapacity = candidateCells.length;
+
+        els.maxCapacityDisplay.value = t('piecesCount', { count: maxCapacity });
+        els.pieceCount.max = Math.max(1, maxCapacity);
+
+        let targetCount = maxCapacity;
+        if (state.fillBoard) {
+          state.requestedCount = maxCapacity;
+          els.pieceCount.value = maxCapacity;
+          els.pieceCount.disabled = true;
+        } else {
+          els.pieceCount.disabled = false;
+          if (state.requestedCount > maxCapacity) {
+            state.requestedCount = maxCapacity;
+          }
+          if (state.requestedCount < 1) {
+            state.requestedCount = 1;
+          }
+          els.pieceCount.value = state.requestedCount;
+          targetCount = state.requestedCount;
+        }
+
+        const previousCells = preserveManualRotations ? [...state.cells] : [];
+        const newCells = [];
+
+        for (let i = 0; i < targetCount; i++) {
+          const base = candidateCells[i];
+          const prev = previousCells[i];
+          let cell = {
+            index: i,
+            x: base.x,
+            y: base.y,
+            w: base.w,
+            h: base.h,
+            rotated: base.rotated,
+            isExtra: base.isExtra
+          };
+
+          if (preserveManualRotations && prev && prev.rotated !== base.rotated && !base.isExtra) {
+            const rw = ph;
+            const rh = pw;
+            if (cell.x + rw <= bw - pad + 1e-6 && cell.y + rh <= bh - pad + 1e-6) {
+              const rotatedBox = { x: cell.x, y: cell.y, w: rw, h: rh };
+              const overlapsOthers = candidateCells.slice(0, targetCount).some((other, j) => {
+                if (i === j) return false;
+                return rectsOverlap(rotatedBox, other);
+              });
+              if (!overlapsOthers) {
+                cell.w = rw;
+                cell.h = rh;
+                cell.rotated = true;
+              }
+            }
+          }
+
+          newCells.push(cell);
+        }
+
+        state.cells = newCells;
+        syncImageQuantitiesWithBoard();
+        renderImageList();
+        updateStats();
+        renderPreview();
+      }
+
+      function toggleCellRotation(cellIndex) {
+        const cell = state.cells[cellIndex];
+        if (!cell) return;
+
+        const pad = state.boardPadding / 10;
+        const newW = cell.h;
+        const newH = cell.w;
+
+        if (cell.x + newW > state.boardWidth - pad + 1e-6 || cell.y + newH > state.boardHeight - pad + 1e-6) {
+          showToast(t('toastNoSpaceRotate'));
+          return;
+        }
+
+        const testBox = { x: cell.x, y: cell.y, w: newW, h: newH };
+        for (let i = 0; i < state.cells.length; i++) {
+          if (i === cellIndex) continue;
+          if (rectsOverlap(testBox, state.cells[i])) {
+            showToast(t('toastOverlapRotate'));
+            return;
+          }
+        }
+
+        cell.w = newW;
+        cell.h = newH;
+        cell.rotated = !cell.rotated;
+        renderPreview();
+      }
+
+      function getTotalAssignedPieces() {
+        return state.images.reduce((sum, img) => sum + img.count, 0);
+      }
+
+      function getMaxAllowedForImage(imageId) {
+        const totalCells = state.cells.length;
+        const othersCount = state.images
+          .filter(img => img.id !== imageId)
+          .reduce((sum, img) => sum + img.count, 0);
+        return Math.max(0, totalCells - othersCount);
+      }
+
+      function syncImageQuantitiesWithBoard() {
+        let remaining = state.cells.length;
+        for (const item of state.images) {
+          if (remaining <= 0) {
+            item.count = 0;
+          } else {
+            if (item.count < 1) item.count = 1;
+            if (item.count > remaining) item.count = remaining;
+            remaining -= item.count;
+          }
+        }
+      }
+
+      function addImagesBatch(files) {
+        const imageFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+        if (!imageFiles.length) return;
+
+        let loadedCount = 0;
+        let overflowCount = 0;
+        const loadedEntries = new Array(imageFiles.length);
+
+        imageFiles.forEach((file, idx) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const imgEl = new Image();
+            imgEl.onload = () => {
+              loadedEntries[idx] = {
+                file,
+                dataUrl: ev.target.result,
+                imgEl
+              };
+              loadedCount++;
+
+              if (loadedCount === imageFiles.length) {
+                loadedEntries.forEach(entry => {
+                  const freePieces = Math.max(0, state.cells.length - getTotalAssignedPieces());
+                  const initialCount = freePieces >= 1 ? 1 : 0;
+                  if (initialCount === 0) overflowCount++;
+
+                  state.images.push({
+                    id: nextImageId++,
+                    name: entry.file.name,
+                    dataUrl: entry.dataUrl,
+                    imgEl: entry.imgEl,
+                    naturalWidth: entry.imgEl.naturalWidth || 500,
+                    naturalHeight: entry.imgEl.naturalHeight || 500,
+                    fitMode: 'contain',
+                    alignH: 'center',
+                    alignV: 'middle',
+                    marginTop: 1,
+                    marginBottom: 1,
+                    marginLeft: 1,
+                    marginRight: 1,
+                    rotation: 0,
+                    flipH: false,
+                    count: initialCount
+                  });
+                });
+
+                renderImageList();
+                updateStats();
+                renderPreview();
+
+                if (overflowCount > 0) {
+                  showToast(t('toastNoFreePieces', { count: overflowCount }));
+                } else if (imageFiles.length > 1) {
+                  showToast(t('toastImagesAdded', { count: imageFiles.length }));
+                }
+              }
+            };
+            imgEl.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function removeImage(id) {
+        state.images = state.images.filter(item => item.id !== id);
+        renderImageList();
+        updateStats();
+        renderPreview();
+      }
+
+      function updateImageProp(id, prop, value) {
+        const item = state.images.find(i => i.id === id);
+        if (!item) return;
+
+        if (prop === 'count') {
+          const maxAllowed = getMaxAllowedForImage(id);
+          const minAllowed = maxAllowed > 0 ? 1 : 0;
+          let parsed = parseInt(value, 10);
+          if (!Number.isFinite(parsed)) parsed = minAllowed;
+          parsed = Math.max(minAllowed, Math.min(maxAllowed, parsed));
+          item.count = parsed;
+          renderImageList();
+        } else if (prop === 'equalMargins') {
+          const m = clampNonNegative(value, 0);
+          item.marginTop = m;
+          item.marginBottom = m;
+          item.marginLeft = m;
+          item.marginRight = m;
+          renderImageList();
+        } else {
+          item[prop] = value;
+          if (prop === 'alignH' || prop === 'alignV') {
+            renderImageList();
+          }
+        }
+
+        updateStats();
+        renderPreview();
+      }
+
+      function renderImageList() {
+        const totalCells = state.cells.length;
+        const totalAssigned = getTotalAssignedPieces();
+        els.assignedSummaryPill.textContent = t('assignedSummary', { assigned: totalAssigned, total: totalCells });
+        els.assignedSummaryPill.className = `pill-badge ${totalAssigned > totalCells ? 'pill-warn' : 'pill-info'}`;
+
+        if (state.images.length === 0) {
+          els.imageList.innerHTML = '';
+          return;
+        }
+
+        els.imageList.innerHTML = state.images.map((item) => {
+          const maxAllowed = getMaxAllowedForImage(item.id);
+          const minAllowed = maxAllowed > 0 ? 1 : 0;
+          const freeAfter = Math.max(0, maxAllowed - item.count);
+
+          return `
+            <div class="image-item" data-id="${item.id}">
+              <div class="image-item-header">
+                <img src="${item.dataUrl}" alt="${escapeHtml(item.name)}" class="image-thumb" />
+                <div class="image-meta">
+                  <div class="image-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+                  <div class="image-dims">${item.naturalWidth}×${item.naturalHeight} px</div>
+                </div>
+                <button type="button" class="btn btn-danger btn-xs" data-action="remove" title="${escapeHtml(t('removeImageTitle'))}">✕</button>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label>
+                    <span>${escapeHtml(t('applyToPieces'))}</span>
+                    <span style="color: var(--accent);">${escapeHtml(t('availCount', { max: maxAllowed }))}</span>
+                  </label>
+                  <input type="number" data-prop="count" value="${item.count}" min="${minAllowed}" max="${maxAllowed}" step="1" />
+                </div>
+
+                <div class="field">
+                  <label>${escapeHtml(t('pieceFit'))}</label>
+                  <select data-prop="fitMode">
+                    <option value="contain" ${item.fitMode === 'contain' ? 'selected' : ''}>${escapeHtml(t('fitContain'))}</option>
+                    <option value="stretch" ${item.fitMode === 'stretch' ? 'selected' : ''}>${escapeHtml(t('fitStretch'))}</option>
+                    <option value="cover" ${item.fitMode === 'cover' ? 'selected' : ''}>${escapeHtml(t('fitCover'))}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label>${escapeHtml(t('alignHLabel'))}</label>
+                  <div class="align-group">
+                    <button type="button" class="align-btn ${item.alignH === 'left' ? 'active' : ''}" data-action="alignH" data-val="left" title="${escapeHtml(t('alignLeftTitle'))}">${escapeHtml(t('alignLeft'))}</button>
+                    <button type="button" class="align-btn ${item.alignH === 'center' ? 'active' : ''}" data-action="alignH" data-val="center" title="${escapeHtml(t('alignCenterHTitle'))}">${escapeHtml(t('alignCenter'))}</button>
+                    <button type="button" class="align-btn ${item.alignH === 'right' ? 'active' : ''}" data-action="alignH" data-val="right" title="${escapeHtml(t('alignRightTitle'))}">${escapeHtml(t('alignRight'))}</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>${escapeHtml(t('alignVLabel'))}</label>
+                  <div class="align-group">
+                    <button type="button" class="align-btn ${item.alignV === 'top' ? 'active' : ''}" data-action="alignV" data-val="top" title="${escapeHtml(t('alignTopTitle'))}">${escapeHtml(t('alignTop'))}</button>
+                    <button type="button" class="align-btn ${item.alignV === 'middle' ? 'active' : ''}" data-action="alignV" data-val="middle" title="${escapeHtml(t('alignCenterVTitle'))}">${escapeHtml(t('alignMiddle'))}</button>
+                    <button type="button" class="align-btn ${item.alignV === 'bottom' ? 'active' : ''}" data-action="alignV" data-val="bottom" title="${escapeHtml(t('alignBottomTitle'))}">${escapeHtml(t('alignBottom'))}</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>
+                  <span>${escapeHtml(t('innerMargins'))}</span>
+                  <button type="button" class="btn btn-secondary btn-xs" data-action="syncMargins" title="${escapeHtml(t('equalMarginsTitle'))}">
+                    ${escapeHtml(t('equalMarginsBtn'))}
+                  </button>
+                </label>
+                <div class="grid-4">
+                  <div class="field">
+                    <label style="font-size: 10px;">${escapeHtml(t('marginTop'))}</label>
+                    <input type="number" data-prop="marginTop" value="${item.marginTop}" min="0" max="100" step="0.5" />
+                  </div>
+                  <div class="field">
+                    <label style="font-size: 10px;">${escapeHtml(t('marginBottom'))}</label>
+                    <input type="number" data-prop="marginBottom" value="${item.marginBottom}" min="0" max="100" step="0.5" />
+                  </div>
+                  <div class="field">
+                    <label style="font-size: 10px;">${escapeHtml(t('marginLeft'))}</label>
+                    <input type="number" data-prop="marginLeft" value="${item.marginLeft}" min="0" max="100" step="0.5" />
+                  </div>
+                  <div class="field">
+                    <label style="font-size: 10px;">${escapeHtml(t('marginRight'))}</label>
+                    <input type="number" data-prop="marginRight" value="${item.marginRight}" min="0" max="100" step="0.5" />
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 2px;">
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" class="btn btn-secondary btn-xs" data-action="rotateImg" title="${escapeHtml(t('rotateImgTitle'))}">
+                    ${escapeHtml(t('rotateImgBtn', { deg: item.rotation }))}
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-xs" data-action="flipImg" title="${escapeHtml(t('flipImgTitle'))}">
+                    ${escapeHtml(t('flipImgBtn', { on: item.flipH }))}
+                  </button>
+                </div>
+                <span style="font-size: 11px; color: var(--text-secondary);">
+                  ${escapeHtml(t('freeAfterThis'))} <strong>${freeAfter}</strong>
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[m]));
+      }
+
+      function buildCellImageAssignments() {
+        const assignments = new Array(state.cells.length).fill(null);
+        let cursor = 0;
+
+        for (const item of state.images) {
+          for (let i = 0; i < item.count; i++) {
+            if (cursor >= assignments.length) break;
+            assignments[cursor] = item;
+            cursor++;
+          }
+        }
+        return assignments;
+      }
+
+      /**
+       * Renders an assigned image inside a piece cell.
+       * When the piece itself is rotated 90° on the board (cell.rotated === true),
+       * the entire inner coordinate space rotates 90° clockwise so the drawing,
+       * margins, and alignment respect the piece's rotated orientation.
+       */
+      function drawImageInCell(targetCtx, cell, imgItem, pxPerCm) {
+        if (!imgItem || !imgItem.imgEl) return;
+
+        targetCtx.save();
+
+        if (cell.rotated) {
+          const cx = (cell.x + cell.w / 2) * pxPerCm;
+          const cy = (cell.y + cell.h / 2) * pxPerCm;
+          targetCtx.translate(cx, cy);
+          targetCtx.rotate(Math.PI / 2);
+
+          // Logical unrotated dimensions of the piece (width = cell.h, height = cell.w)
+          const unrotW = cell.h;
+          const unrotH = cell.w;
+          const localCell = {
+            x: -unrotW / 2,
+            y: -unrotH / 2,
+            w: unrotW,
+            h: unrotH
+          };
+          drawUnrotatedImageInLocalBox(targetCtx, localCell, imgItem, pxPerCm);
+        } else {
+          drawUnrotatedImageInLocalBox(targetCtx, cell, imgItem, pxPerCm);
+        }
+
+        targetCtx.restore();
+      }
+
+      function drawUnrotatedImageInLocalBox(targetCtx, box, imgItem, pxPerCm) {
+        const mTopCm = imgItem.marginTop / 10;
+        const mBottomCm = imgItem.marginBottom / 10;
+        const mLeftCm = imgItem.marginLeft / 10;
+        const mRightCm = imgItem.marginRight / 10;
+
+        const innerX = (box.x + mLeftCm) * pxPerCm;
+        const innerY = (box.y + mTopCm) * pxPerCm;
+        const innerW = Math.max(0, (box.w - mLeftCm - mRightCm) * pxPerCm);
+        const innerH = Math.max(0, (box.h - mTopCm - mBottomCm) * pxPerCm);
+
+        if (innerW <= 0.5 || innerH <= 0.5) return;
+
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(innerX, innerY, innerW, innerH);
+        targetCtx.clip();
+
+        const cx = innerX + innerW / 2;
+        const cy = innerY + innerH / 2;
+        const isQuarterTurn = imgItem.rotation === 90 || imgItem.rotation === 270;
+
+        const srcW = isQuarterTurn ? imgItem.naturalHeight : imgItem.naturalWidth;
+        const srcH = isQuarterTurn ? imgItem.naturalWidth : imgItem.naturalHeight;
+
+        let targetW = innerW;
+        let targetH = innerH;
+
+        if (imgItem.fitMode === 'contain') {
+          const scale = Math.min(innerW / srcW, innerH / srcH);
+          targetW = srcW * scale;
+          targetH = srcH * scale;
+        } else if (imgItem.fitMode === 'cover') {
+          const scale = Math.max(innerW / srcW, innerH / srcH);
+          targetW = srcW * scale;
+          targetH = srcH * scale;
+        }
+
+        let offsetX = 0;
+        if (imgItem.alignH === 'left') {
+          offsetX = -(innerW - targetW) / 2;
+        } else if (imgItem.alignH === 'right') {
+          offsetX = (innerW - targetW) / 2;
+        }
+
+        let offsetY = 0;
+        if (imgItem.alignV === 'top') {
+          offsetY = -(innerH - targetH) / 2;
+        } else if (imgItem.alignV === 'bottom') {
+          offsetY = (innerH - targetH) / 2;
+        }
+
+        targetCtx.translate(cx + offsetX, cy + offsetY);
+        if (imgItem.flipH) {
+          targetCtx.scale(-1, 1);
+        }
+        if (imgItem.rotation !== 0) {
+          targetCtx.rotate((imgItem.rotation * Math.PI) / 180);
+        }
+
+        const drawW = isQuarterTurn ? targetH : targetW;
+        const drawH = isQuarterTurn ? targetW : targetH;
+
+        targetCtx.imageSmoothingEnabled = true;
+        targetCtx.imageSmoothingQuality = 'high';
+        targetCtx.drawImage(imgItem.imgEl, -drawW / 2, -drawH / 2, drawW, drawH);
+
+        targetCtx.restore();
+      }
+
+      function getBoardCanvasOffsets(origin, showRulers) {
+        const offset = showRulers ? RULER_SIZE : 0;
+        const fromRight = origin === 'bottom-right' || origin === 'top-right';
+        const fromBottom = origin === 'bottom-left' || origin === 'bottom-right';
+        return {
+          offset,
+          fromRight,
+          fromBottom,
+          boardOffsetX: fromRight ? 0 : offset,
+          boardOffsetY: fromBottom ? 0 : offset
+        };
+      }
+
+      function renderPreview() {
+        const bw = state.boardWidth;
+        const bh = state.boardHeight;
+        const { offset, fromRight, fromBottom, boardOffsetX, boardOffsetY } = getBoardCanvasOffsets(state.origin, state.showRulers);
+
+        const vpRect = els.canvasViewport ? els.canvasViewport.getBoundingClientRect() : null;
+        const vpAvailW = vpRect && vpRect.width > 120 ? vpRect.width - 56 : window.innerWidth - 60;
+        const vpAvailH = vpRect && vpRect.height > 120 ? vpRect.height - 68 : window.innerHeight - 180;
+        const maxViewportW = Math.min(vpAvailW, 760);
+        const maxViewportH = Math.min(vpAvailH, 680);
+        const availW = Math.max(220, maxViewportW - offset);
+        const availH = Math.max(220, maxViewportH - offset);
+
+        const pxPerCm = Math.min(availW / bw, availH / bh);
+        const boardPxW = Math.round(bw * pxPerCm);
+        const boardPxH = Math.round(bh * pxPerCm);
+
+        const dpr = window.devicePixelRatio || 1;
+        const totalW = boardPxW + offset;
+        const totalH = boardPxH + offset;
+
+        els.previewCanvas.width = totalW * dpr;
+        els.previewCanvas.height = totalH * dpr;
+        els.previewCanvas.style.width = `${totalW}px`;
+        els.previewCanvas.style.height = `${totalH}px`;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, totalW, totalH);
+
+        if (state.showRulers) {
+          drawRulers(ctx, bw, bh, boardPxW, boardPxH, pxPerCm, offset, state.origin);
+        }
+
+        ctx.save();
+        ctx.translate(boardOffsetX, boardOffsetY);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, boardPxW, boardPxH);
+
+        // Grid anchored at selected origin
+        if (state.showRulers) {
+          ctx.strokeStyle = '#f1f5f9';
+          ctx.lineWidth = 1;
+          const gridStep = pxPerCm >= 8 ? 1 : pxPerCm >= 4 ? 2 : 5;
+
+          for (let cm = gridStep; cm < bw; cm += gridStep) {
+            const x = fromRight ? boardPxW - cm * pxPerCm : cm * pxPerCm;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, boardPxH);
+            ctx.stroke();
+          }
+          for (let cm = gridStep; cm < bh; cm += gridStep) {
+            const y = fromBottom ? boardPxH - cm * pxPerCm : cm * pxPerCm;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(boardPxW, y);
+            ctx.stroke();
+          }
+        }
+
+        const assignments = buildCellImageAssignments();
+
+        state.cells.forEach((cell, idx) => {
+          const x = cell.x * pxPerCm;
+          const y = cell.y * pxPerCm;
+          const w = cell.w * pxPerCm;
+          const h = cell.h * pxPerCm;
+
+          if (state.showPieceLines) {
+            ctx.fillStyle = assignments[idx] ? 'rgba(245, 158, 11, 0.03)' : 'rgba(148, 163, 184, 0.08)';
+            ctx.fillRect(x, y, w, h);
+          }
+
+          if (assignments[idx]) {
+            drawImageInCell(ctx, cell, assignments[idx], pxPerCm);
+          }
+
+          if (state.showPieceLines) {
+            ctx.save();
+            ctx.strokeStyle = cell.isExtra ? '#0284c7' : '#ef4444';
+            ctx.lineWidth = 1.25;
+            ctx.setLineDash([4, 3]);
+            ctx.strokeRect(x, y, w, h);
+            ctx.restore();
+          }
+
+          if (state.showPieceNumbers && w > 22 && h > 16) {
+            ctx.save();
+            const label = cell.rotated ? `#${idx + 1} ↻` : `#${idx + 1}`;
+            ctx.font = '600 10px ui-monospace, SFMono-Regular, monospace';
+            const textW = ctx.measureText(label).width;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+            ctx.fillRect(x + 3, y + 3, textW + 6, 14);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(label, x + 6, y + 13);
+            ctx.restore();
+          }
+        });
+
+        // Origin Marker
+        const markerSize = 7;
+        let ox = 0;
+        let oy = boardPxH;
+        if (state.origin === 'bottom-left') { ox = 0; oy = boardPxH; }
+        else if (state.origin === 'bottom-right') { ox = boardPxW; oy = boardPxH; }
+        else if (state.origin === 'top-left') { ox = 0; oy = 0; }
+        else if (state.origin === 'top-right') { ox = boardPxW; oy = 0; }
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(ox, oy, markerSize, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0, 0, boardPxW, boardPxH);
+
+        ctx.restore();
+      }
+
+      function drawRulers(targetCtx, bw, bh, boardPxW, boardPxH, pxPerCm, offset, origin) {
+        const { fromRight, fromBottom, boardOffsetX, boardOffsetY } = getBoardCanvasOffsets(origin, true);
+
+        const hBarY = fromBottom ? boardPxH : 0;
+        const vBarX = fromRight ? boardPxW : 0;
+
+        targetCtx.save();
+        targetCtx.fillStyle = '#171a21';
+        targetCtx.fillRect(0, hBarY, boardPxW + offset, offset);
+        targetCtx.fillRect(vBarX, 0, offset, boardPxH + offset);
+
+        // Origin (0,0) corner badge at the intersection of both rulers
+        targetCtx.fillStyle = '#1e2430';
+        targetCtx.fillRect(vBarX, hBarY, offset, offset);
+        targetCtx.strokeStyle = '#334155';
+        targetCtx.lineWidth = 1;
+        targetCtx.strokeRect(vBarX + 0.5, hBarY + 0.5, offset - 1, offset - 1);
+
+        targetCtx.fillStyle = '#f59e0b';
+        targetCtx.font = '700 10px ui-monospace, SFMono-Regular, monospace';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText('0,0', vBarX + offset / 2, hBarY + offset / 2);
+
+        const labelStep = pxPerCm >= 22 ? 1 : pxPerCm >= 11 ? 2 : pxPerCm >= 5 ? 5 : pxPerCm >= 2.5 ? 10 : 20;
+        const tickStep = pxPerCm >= 6 ? 1 : labelStep;
+
+        targetCtx.strokeStyle = '#6b7280';
+        targetCtx.fillStyle = '#cbd5e1';
+        targetCtx.font = '10px ui-monospace, SFMono-Regular, monospace';
+        targetCtx.lineWidth = 1;
+
+        // Horizontal ruler (anchored at X=0 corner)
+        targetCtx.textBaseline = fromBottom ? 'bottom' : 'top';
+        const hLabelY = fromBottom ? boardPxH + offset - 4 : 4;
+        let lastHLabelX = null;
+
+        for (let cm = 0; cm <= Math.floor(bw) + 1e-6; cm += tickStep) {
+          const x = boardOffsetX + (fromRight ? boardPxW - cm * pxPerCm : cm * pxPerCm);
+          const isMajor = cm % labelStep === 0;
+          const tickLen = isMajor ? 8 : 5;
+          targetCtx.beginPath();
+          if (fromBottom) {
+            targetCtx.moveTo(x, boardPxH);
+            targetCtx.lineTo(x, boardPxH + tickLen);
+          } else {
+            targetCtx.moveTo(x, offset - tickLen);
+            targetCtx.lineTo(x, offset);
+          }
+          targetCtx.stroke();
+
+          if (pxPerCm >= 24 && cm + 0.5 <= bw + 1e-6) {
+            const hx = boardOffsetX + (fromRight ? boardPxW - (cm + 0.5) * pxPerCm : (cm + 0.5) * pxPerCm);
+            targetCtx.beginPath();
+            if (fromBottom) {
+              targetCtx.moveTo(hx, boardPxH);
+              targetCtx.lineTo(hx, boardPxH + 4);
+            } else {
+              targetCtx.moveTo(hx, offset - 4);
+              targetCtx.lineTo(hx, offset);
+            }
+            targetCtx.stroke();
+          }
+
+          if (isMajor) {
+            const isStart = cm === 0;
+            const isFarEdge = cm * pxPerCm >= boardPxW - 10;
+            if (isStart) {
+              targetCtx.textAlign = fromRight ? 'right' : 'left';
+              targetCtx.fillText('0', fromRight ? x - 3 : x + 3, hLabelY);
+              lastHLabelX = x;
+            } else if (isFarEdge) {
+              if (lastHLabelX === null || Math.abs(x - lastHLabelX) >= 18) {
+                targetCtx.textAlign = fromRight ? 'left' : 'right';
+                targetCtx.fillText(`${cm}`, fromRight ? x + 3 : x - 3, hLabelY);
+                lastHLabelX = x;
+              }
+            } else if (lastHLabelX === null || Math.abs(x - lastHLabelX) >= 16) {
+              targetCtx.textAlign = 'center';
+              targetCtx.fillText(`${cm}`, x, hLabelY);
+              lastHLabelX = x;
+            }
+          }
+        }
+
+        // Vertical ruler (anchored at Y=0 corner)
+        targetCtx.textAlign = fromRight ? 'left' : 'right';
+        const vLabelX = fromRight ? boardPxW + 10 : offset - 10;
+        let lastVLabelY = null;
+
+        for (let cm = 0; cm <= Math.floor(bh) + 1e-6; cm += tickStep) {
+          const y = boardOffsetY + (fromBottom ? boardPxH - cm * pxPerCm : cm * pxPerCm);
+          const isMajor = cm % labelStep === 0;
+          const tickLen = isMajor ? 8 : 5;
+          targetCtx.beginPath();
+          if (fromRight) {
+            targetCtx.moveTo(boardPxW, y);
+            targetCtx.lineTo(boardPxW + tickLen, y);
+          } else {
+            targetCtx.moveTo(offset - tickLen, y);
+            targetCtx.lineTo(offset, y);
+          }
+          targetCtx.stroke();
+
+          if (pxPerCm >= 24 && cm + 0.5 <= bh + 1e-6) {
+            const hy = boardOffsetY + (fromBottom ? boardPxH - (cm + 0.5) * pxPerCm : (cm + 0.5) * pxPerCm);
+            targetCtx.beginPath();
+            if (fromRight) {
+              targetCtx.moveTo(boardPxW, hy);
+              targetCtx.lineTo(boardPxW + 4, hy);
+            } else {
+              targetCtx.moveTo(offset - 4, hy);
+              targetCtx.lineTo(offset, hy);
+            }
+            targetCtx.stroke();
+          }
+
+          if (isMajor) {
+            const isStart = cm === 0;
+            const isFarEdge = cm * pxPerCm >= boardPxH - 10;
+            if (isStart) {
+              targetCtx.textBaseline = fromBottom ? 'bottom' : 'top';
+              targetCtx.fillText('0', vLabelX, fromBottom ? y - 3 : y + 3);
+              lastVLabelY = y;
+            } else if (isFarEdge) {
+              if (lastVLabelY === null || Math.abs(y - lastVLabelY) >= 16) {
+                targetCtx.textBaseline = fromBottom ? 'top' : 'bottom';
+                targetCtx.fillText(`${cm}`, vLabelX, fromBottom ? y + 3 : y - 3);
+                lastVLabelY = y;
+              }
+            } else if (lastVLabelY === null || Math.abs(y - lastVLabelY) >= 14) {
+              targetCtx.textBaseline = 'middle';
+              targetCtx.fillText(`${cm}`, vLabelX, y);
+              lastVLabelY = y;
+            }
+          }
+        }
+
+        targetCtx.restore();
+      }
+
+      function updateStats() {
+        const dpi = parseInt(state.exportDpi, 10) || 300;
+        const pxPerCm = dpi / 2.54;
+        const outW = Math.round(state.boardWidth * pxPerCm);
+        const outH = Math.round(state.boardHeight * pxPerCm);
+
+        els.statsBar.innerHTML = `
+          <span>${escapeHtml(t('statsBoard'))}: <strong>${state.boardWidth}×${state.boardHeight} cm</strong></span>
+          <span>•</span>
+          <span>${escapeHtml(t('statsPieces'))}: <strong>${state.cells.length}</strong></span>
+          <span>•</span>
+          <span>${escapeHtml(t('statsPngOut', { dpi }))}: <strong>${outW}×${outH} px</strong></span>
+        `;
+      }
+
+      function exportHighResPng() {
+        const dpi = parseInt(state.exportDpi, 10) || 300;
+        const pxPerCm = dpi / 2.54;
+        const outW = Math.max(1, Math.round(state.boardWidth * pxPerCm));
+        const outH = Math.max(1, Math.round(state.boardHeight * pxPerCm));
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = outW;
+        offCanvas.height = outH;
+        const offCtx = offCanvas.getContext('2d');
+
+        if (state.exportBgMode === 'white') {
+          offCtx.fillStyle = '#ffffff';
+          offCtx.fillRect(0, 0, outW, outH);
+        } else {
+          offCtx.clearRect(0, 0, outW, outH);
+        }
+
+        const assignments = buildCellImageAssignments();
+
+        state.cells.forEach((cell, idx) => {
+          if (assignments[idx]) {
+            drawImageInCell(offCtx, cell, assignments[idx], pxPerCm);
+          }
+
+          if (state.exportLinesMode !== 'none') {
+            offCtx.save();
+            offCtx.strokeStyle = state.exportLinesMode === 'red' ? '#ff0000' : '#000000';
+            offCtx.lineWidth = Math.max(1, Math.round(dpi / 254));
+            offCtx.strokeRect(
+              cell.x * pxPerCm,
+              cell.y * pxPerCm,
+              cell.w * pxPerCm,
+              cell.h * pxPerCm
+            );
+            offCtx.restore();
+          }
+        });
+
+        offCanvas.toBlob((blob) => {
+          if (!blob) {
+            showToast(t('toastPngError'));
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+          link.download = `${t('exportFilePrefix')}-${state.boardWidth}x${state.boardHeight}cm-${dpi}dpi-${timestamp}.png`;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          showToast(t('toastPngExported', { w: outW, h: outH, dpi }));
+        }, 'image/png');
+      }
+
+      // Configuration Serialization (Save / Load / Export / Import)
+      function serializeConfig() {
+        return {
+          version: 1,
+          savedAt: new Date().toISOString(),
+          board: {
+            boardWidth: state.boardWidth,
+            boardHeight: state.boardHeight,
+            pieceGap: state.pieceGap,
+            boardPadding: state.boardPadding,
+            origin: state.origin
+          },
+          pieces: {
+            pieceWidth: state.pieceWidth,
+            pieceHeight: state.pieceHeight,
+            fillBoard: state.fillBoard,
+            optimizeSpace: state.optimizeSpace,
+            requestedCount: state.requestedCount
+          },
+          viewAndExport: {
+            showPieceLines: state.showPieceLines,
+            showRulers: state.showRulers,
+            showPieceNumbers: state.showPieceNumbers,
+            exportDpi: state.exportDpi,
+            exportLinesMode: state.exportLinesMode,
+            exportBgMode: state.exportBgMode
+          },
+          images: state.images.map(img => ({
+            name: img.name,
+            dataUrl: img.dataUrl,
+            naturalWidth: img.naturalWidth,
+            naturalHeight: img.naturalHeight,
+            fitMode: img.fitMode,
+            alignH: img.alignH,
+            alignV: img.alignV,
+            marginTop: img.marginTop,
+            marginBottom: img.marginBottom,
+            marginLeft: img.marginLeft,
+            marginRight: img.marginRight,
+            rotation: img.rotation,
+            flipH: img.flipH,
+            count: img.count
+          }))
+        };
+      }
+
+      function applySerializedConfig(cfg, sourceKey = 'sourceDefault') {
+        const sourceLabel = t(sourceKey);
+        if (!cfg || !cfg.board || !cfg.pieces) {
+          showToast(t('toastInvalidConfig'));
+          return;
+        }
+
+        state.boardWidth = clampPositive(cfg.board.boardWidth, DEFAULT_BOARD.boardWidth);
+        state.boardHeight = clampPositive(cfg.board.boardHeight, DEFAULT_BOARD.boardHeight);
+        state.pieceGap = clampNonNegative(cfg.board.pieceGap, DEFAULT_BOARD.pieceGap);
+        state.boardPadding = clampNonNegative(cfg.board.boardPadding, DEFAULT_BOARD.boardPadding);
+        state.origin = cfg.board.origin || DEFAULT_BOARD.origin;
+
+        state.pieceWidth = clampPositive(cfg.pieces.pieceWidth, DEFAULT_PIECES.pieceWidth);
+        state.pieceHeight = clampPositive(cfg.pieces.pieceHeight, DEFAULT_PIECES.pieceHeight);
+        state.fillBoard = Boolean(cfg.pieces.fillBoard);
+        state.optimizeSpace = Boolean(cfg.pieces.optimizeSpace);
+        state.requestedCount = Math.max(1, parseInt(cfg.pieces.requestedCount, 10) || 1);
+
+        if (cfg.viewAndExport) {
+          state.showPieceLines = cfg.viewAndExport.showPieceLines ?? true;
+          state.showRulers = cfg.viewAndExport.showRulers ?? true;
+          state.showPieceNumbers = cfg.viewAndExport.showPieceNumbers ?? true;
+          state.exportDpi = cfg.viewAndExport.exportDpi || 300;
+          state.exportLinesMode = cfg.viewAndExport.exportLinesMode || 'none';
+          state.exportBgMode = cfg.viewAndExport.exportBgMode || 'white';
+        }
+
+        syncInputsFromState();
+
+        const rawImages = Array.isArray(cfg.images) ? cfg.images : [];
+        if (rawImages.length === 0) {
+          state.images = [];
+          recalculateGrid(false);
+          showToast(t('toastConfigLoaded', { source: sourceLabel }));
+          return;
+        }
+
+        let loaded = 0;
+        const restored = new Array(rawImages.length);
+
+        rawImages.forEach((raw, idx) => {
+          const imgEl = new Image();
+          imgEl.onload = () => {
+            restored[idx] = {
+              id: nextImageId++,
+              name: raw.name || `imagen-${idx + 1}.png`,
+              dataUrl: raw.dataUrl,
+              imgEl,
+              naturalWidth: imgEl.naturalWidth || raw.naturalWidth || 500,
+              naturalHeight: imgEl.naturalHeight || raw.naturalHeight || 500,
+              fitMode: raw.fitMode || 'contain',
+              alignH: raw.alignH || 'center',
+              alignV: raw.alignV || 'middle',
+              marginTop: clampNonNegative(raw.marginTop, 1),
+              marginBottom: clampNonNegative(raw.marginBottom, 1),
+              marginLeft: clampNonNegative(raw.marginLeft, 1),
+              marginRight: clampNonNegative(raw.marginRight, 1),
+              rotation: raw.rotation || 0,
+              flipH: Boolean(raw.flipH),
+              count: Math.max(0, parseInt(raw.count, 10) || 1)
+            };
+            loaded++;
+            if (loaded === rawImages.length) {
+              state.images = restored.filter(Boolean);
+              recalculateGrid(false);
+              showToast(t('toastConfigLoadedImages', { source: sourceLabel, count: state.images.length }));
+            }
+          };
+          imgEl.onerror = () => {
+            loaded++;
+            if (loaded === rawImages.length) {
+              state.images = restored.filter(Boolean);
+              recalculateGrid(false);
+              showToast(t('toastConfigLoadedPartial', { source: sourceLabel }));
+            }
+          };
+          imgEl.src = raw.dataUrl;
+        });
+      }
+
+      function syncInputsFromState() {
+        els.boardWidth.value = state.boardWidth;
+        els.boardHeight.value = state.boardHeight;
+        els.pieceGap.value = state.pieceGap;
+        els.boardPadding.value = state.boardPadding;
+        els.originSelector.querySelectorAll('.origin-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.origin === state.origin);
+        });
+
+        els.pieceWidth.value = state.pieceWidth;
+        els.pieceHeight.value = state.pieceHeight;
+        els.fillBoardCheck.checked = state.fillBoard;
+        els.optimizeSpaceCheck.checked = state.optimizeSpace;
+        els.pieceCount.value = state.requestedCount;
+
+        els.showPieceLines.checked = state.showPieceLines;
+        els.showRulers.checked = state.showRulers;
+        els.showPieceNumbers.checked = state.showPieceNumbers;
+        els.exportDpi.value = String(state.exportDpi);
+        els.exportLinesMode.value = state.exportLinesMode;
+        els.exportBgMode.value = state.exportBgMode;
+      }
+
+      function saveConfigToLocalStorage() {
+        try {
+          const payload = JSON.stringify(serializeConfig());
+          localStorage.setItem(STORAGE_KEY, payload);
+          showToast(t('toastSavedLocal'));
+        } catch (err) {
+          showToast(t('toastSaveLocalError'));
+        }
+      }
+
+      function loadConfigFromLocalStorage() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          showToast(t('toastNoSavedLocal'));
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          applySerializedConfig(parsed, 'sourceSaved');
+        } catch (err) {
+          showToast(t('toastReadLocalError'));
+        }
+      }
+
+      function exportConfigToJson() {
+        const payload = JSON.stringify(serializeConfig(), null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        link.download = `laserbatch-config-${state.boardWidth}x${state.boardHeight}cm-${timestamp}.json`;
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(t('toastJsonExported'));
+      }
+
+      // Event Bindings
+      els.boardWidth.addEventListener('input', (e) => {
+        state.boardWidth = clampPositive(e.target.value, 13);
+        recalculateGrid(false);
+      });
+
+      els.boardHeight.addEventListener('input', (e) => {
+        state.boardHeight = clampPositive(e.target.value, 13);
+        recalculateGrid(false);
+      });
+
+      els.pieceGap.addEventListener('input', (e) => {
+        state.pieceGap = clampNonNegative(e.target.value, 0);
+        recalculateGrid(false);
+      });
+
+      els.boardPadding.addEventListener('input', (e) => {
+        state.boardPadding = clampNonNegative(e.target.value, 0);
+        recalculateGrid(false);
+      });
+
+      els.originSelector.addEventListener('click', (e) => {
+        const btn = e.target.closest('.origin-btn');
+        if (!btn) return;
+        els.originSelector.querySelectorAll('.origin-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.origin = btn.dataset.origin;
+        recalculateGrid(false);
+      });
+
+      els.pieceWidth.addEventListener('input', (e) => {
+        state.pieceWidth = clampPositive(e.target.value, 3);
+        recalculateGrid(false);
+      });
+
+      els.pieceHeight.addEventListener('input', (e) => {
+        state.pieceHeight = clampPositive(e.target.value, 5);
+        recalculateGrid(false);
+      });
+
+      els.fillBoardCheck.addEventListener('change', (e) => {
+        state.fillBoard = e.target.checked;
+        recalculateGrid(true);
+      });
+
+      els.optimizeSpaceCheck.addEventListener('change', (e) => {
+        state.optimizeSpace = e.target.checked;
+        recalculateGrid(true);
+      });
+
+      els.pieceCount.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (Number.isFinite(val) && val >= 1) {
+          state.requestedCount = val;
+          recalculateGrid(true);
+        }
+      });
+
+      els.btnRotateAllPieces.addEventListener('click', () => {
+        const temp = state.pieceWidth;
+        state.pieceWidth = state.pieceHeight;
+        state.pieceHeight = temp;
+        els.pieceWidth.value = state.pieceWidth;
+        els.pieceHeight.value = state.pieceHeight;
+        recalculateGrid(false);
+      });
+
+      // Individual Section Reset Buttons
+      els.btnResetBoard.addEventListener('click', () => {
+        Object.assign(state, DEFAULT_BOARD);
+        syncInputsFromState();
+        recalculateGrid(false);
+        showToast(t('toastBoardReset'));
+      });
+
+      els.btnResetPieces.addEventListener('click', () => {
+        Object.assign(state, DEFAULT_PIECES);
+        syncInputsFromState();
+        recalculateGrid(false);
+        showToast(t('toastPiecesReset'));
+      });
+
+      els.btnResetImages.addEventListener('click', () => {
+        state.images = [];
+        renderImageList();
+        updateStats();
+        renderPreview();
+        showToast(t('toastImagesCleared'));
+      });
+
+      // Save / Load / Export / Import Configuration
+      els.btnSaveConfig.addEventListener('click', saveConfigToLocalStorage);
+      els.btnLoadConfig.addEventListener('click', loadConfigFromLocalStorage);
+      els.btnExportConfig.addEventListener('click', exportConfigToJson);
+
+      els.btnImportConfig.addEventListener('click', () => els.configFileInput.click());
+      els.configFileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            applySerializedConfig(parsed, 'sourceImported');
+          } catch (err) {
+            showToast(t('toastInvalidJson'));
+          }
+        };
+        reader.readAsText(file);
+        els.configFileInput.value = '';
+      });
+
+      // Dropzone & File Input
+      els.dropzone.addEventListener('click', () => els.imageFileInput.click());
+
+      els.imageFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          addImagesBatch(e.target.files);
+          els.imageFileInput.value = '';
+        }
+      });
+
+      els.dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        els.dropzone.classList.add('dragover');
+      });
+
+      els.dropzone.addEventListener('dragleave', () => {
+        els.dropzone.classList.remove('dragover');
+      });
+
+      els.dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        els.dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          addImagesBatch(e.dataTransfer.files);
+        }
+      });
+
+      // Image List Delegated Events
+      els.imageList.addEventListener('input', (e) => {
+        const card = e.target.closest('.image-item');
+        if (!card) return;
+        const id = parseInt(card.dataset.id, 10);
+        const prop = e.target.dataset.prop;
+
+        if (!prop || prop === 'count') return;
+
+        if (prop.startsWith('margin')) {
+          updateImageProp(id, prop, clampNonNegative(e.target.value, 0));
+        }
+      });
+
+      els.imageList.addEventListener('change', (e) => {
+        const card = e.target.closest('.image-item');
+        if (!card) return;
+        const id = parseInt(card.dataset.id, 10);
+        const prop = e.target.dataset.prop;
+
+        if (prop === 'count') {
+          updateImageProp(id, 'count', e.target.value);
+        } else if (prop === 'fitMode') {
+          updateImageProp(id, prop, e.target.value);
+        }
+      });
+
+      els.imageList.addEventListener('blur', (e) => {
+        const card = e.target.closest('.image-item');
+        if (!card) return;
+        const id = parseInt(card.dataset.id, 10);
+        if (e.target.dataset.prop === 'count') {
+          updateImageProp(id, 'count', e.target.value);
+        }
+      }, true);
+
+      els.imageList.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.dataset.prop === 'count') {
+          e.target.blur();
+        }
+      });
+
+      els.imageList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const card = btn.closest('.image-item');
+        const id = parseInt(card.dataset.id, 10);
+        const item = state.images.find(i => i.id === id);
+        if (!item) return;
+
+        const action = btn.dataset.action;
+        if (action === 'remove') {
+          removeImage(id);
+        } else if (action === 'syncMargins') {
+          updateImageProp(id, 'equalMargins', item.marginTop);
+        } else if (action === 'rotateImg') {
+          updateImageProp(id, 'rotation', (item.rotation + 90) % 360);
+        } else if (action === 'flipImg') {
+          updateImageProp(id, 'flipH', !item.flipH);
+        } else if (action === 'alignH') {
+          updateImageProp(id, 'alignH', btn.dataset.val);
+        } else if (action === 'alignV') {
+          updateImageProp(id, 'alignV', btn.dataset.val);
+        }
+      });
+
+      // Preview Toolbar Toggles
+      els.showPieceLines.addEventListener('change', (e) => {
+        state.showPieceLines = e.target.checked;
+        renderPreview();
+      });
+
+      els.showRulers.addEventListener('change', (e) => {
+        state.showRulers = e.target.checked;
+        renderPreview();
+      });
+
+      els.showPieceNumbers.addEventListener('change', (e) => {
+        state.showPieceNumbers = e.target.checked;
+        renderPreview();
+      });
+
+      // Click on canvas piece to rotate individually
+      els.previewCanvas.addEventListener('click', (e) => {
+        const rect = els.previewCanvas.getBoundingClientRect();
+        const { offset, boardOffsetX, boardOffsetY } = getBoardCanvasOffsets(state.origin, state.showRulers);
+        const cssTotalW = parseFloat(els.previewCanvas.style.width) || rect.width;
+        const scale = cssTotalW > 0 ? rect.width / cssTotalW : 1;
+
+        const clickX = (e.clientX - rect.left) / scale - boardOffsetX;
+        const clickY = (e.clientY - rect.top) / scale - boardOffsetY;
+
+        const boardPxW = cssTotalW - offset;
+        const pxPerCm = boardPxW / state.boardWidth;
+        if (pxPerCm <= 0) return;
+
+        const cmX = clickX / pxPerCm;
+        const cmY = clickY / pxPerCm;
+
+        const clickedIndex = state.cells.findIndex(c =>
+          cmX >= c.x && cmX <= c.x + c.w &&
+          cmY >= c.y && cmY <= c.y + c.h
+        );
+
+        if (clickedIndex !== -1) {
+          toggleCellRotation(clickedIndex);
+        }
+      });
+
+      // Language Switcher
+      if (els.langSwitch) {
+        els.langSwitch.addEventListener('click', (e) => {
+          const btn = e.target.closest('.lang-btn');
+          if (!btn) return;
+          setLanguage(btn.dataset.lang);
+        });
+      }
+
+      // Export Options
+      els.exportDpi.addEventListener('change', (e) => {
+        state.exportDpi = parseInt(e.target.value, 10);
+        updateStats();
+      });
+
+      els.exportLinesMode.addEventListener('change', (e) => {
+        state.exportLinesMode = e.target.value;
+      });
+
+      els.exportBgMode.addEventListener('change', (e) => {
+        state.exportBgMode = e.target.value;
+      });
+
+      els.btnExportPng.addEventListener('click', exportHighResPng);
+
+      window.addEventListener('resize', renderPreview);
+
+      // Initialize
+      applyTranslations();
+      recalculateGrid(false);
+    })();
+  </script>
+</body>
+</html>
