@@ -446,6 +446,83 @@
       color: var(--text-secondary);
     }
 
+    .input-with-btn {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .input-with-btn .btn {
+      flex-shrink: 0;
+      padding: 0 10px;
+    }
+
+    /* Collapsible Default Image Options */
+    .defaults-collapse {
+      margin-top: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .defaults-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+      transition: background-color 0.15s;
+    }
+
+    .defaults-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .defaults-summary:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .defaults-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .defaults-chevron {
+      font-size: 11px;
+      color: var(--text-secondary);
+      transition: transform 0.15s ease;
+      display: inline-block;
+    }
+
+    .defaults-collapse[open] .defaults-chevron {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    .defaults-collapse[open] .defaults-summary {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .defaults-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     /* Image Layer Cards */
     .image-list {
       display: flex;
@@ -750,6 +827,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <header>
@@ -768,21 +846,30 @@
       </div>
 
       <div class="config-bar">
-        <button type="button" class="btn btn-secondary btn-sm" id="btnSaveConfig" data-i18n="btnSaveConfig" data-i18n-title="titleSaveConfig" title="Guardar configuración actual en este navegador">💾 Guardar Config.</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btnLoadConfig" data-i18n="btnLoadConfig" data-i18n-title="titleLoadConfig" title="Cargar configuración guardada">📂 Cargar Guardada</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btnExportConfig" data-i18n="btnExportConfig" data-i18n-title="titleExportConfig" title="Descargar archivo JSON con tablero, piezas e imágenes">📤 Exportar JSON</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btnImportConfig" data-i18n="btnImportConfig" data-i18n-title="titleImportConfig" title="Importar configuración desde archivo JSON">📥 Importar JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnSaveConfig" data-i18n="btnSaveConfig"
+          data-i18n-title="titleSaveConfig" title="Guardar configuración actual en este navegador">💾 Guardar
+          Config.</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnLoadConfig" data-i18n="btnLoadConfig"
+          data-i18n-title="titleLoadConfig" title="Cargar configuración guardada">📂 Cargar Guardada</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnExportConfig" data-i18n="btnExportConfig"
+          data-i18n-title="titleExportConfig" title="Descargar archivo JSON con tablero, piezas e imágenes">📤 Exportar
+          JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnImportConfig" data-i18n="btnImportConfig"
+          data-i18n-title="titleImportConfig" title="Importar configuración desde archivo JSON">📥 Importar
+          JSON</button>
         <input type="file" id="configFileInput" accept=".json,application/json" hidden />
       </div>
 
       <div class="export-bar">
-        <select id="exportDpi" data-i18n-title="titleExportDpi" title="Resolución de salida para software láser (LaserGRBL / LightBurn)">
+        <select id="exportDpi" data-i18n-title="titleExportDpi"
+          title="Resolución de salida para software láser (LaserGRBL / LightBurn)">
           <option value="254" data-i18n="dpi254">254 DPI (10 px/mm - LaserGRBL)</option>
           <option value="300" selected data-i18n="dpi300">300 DPI (Alta calidad)</option>
           <option value="600" data-i18n="dpi600">600 DPI (Ultra detalle)</option>
           <option value="1000" data-i18n="dpi1000">1000 DPI (Máxima precisión)</option>
         </select>
-        <select id="exportLinesMode" data-i18n-title="titleExportLines" title="Incluir contornos de corte en el PNG exportado">
+        <select id="exportLinesMode" data-i18n-title="titleExportLines"
+          title="Incluir contornos de corte en el PNG exportado">
           <option value="none" data-i18n="linesNone">PNG: Solo dibujos (sin líneas)</option>
           <option value="red" data-i18n="linesRed">PNG: Dibujos + líneas rojas (#FF0000)</option>
           <option value="black" data-i18n="linesBlack">PNG: Dibujos + líneas negras (#000000)</option>
@@ -810,7 +897,8 @@
             <span data-i18n="sectionBoardTitle">Área de Impresión</span>
           </div>
           <div class="section-header-actions">
-            <button type="button" class="btn btn-secondary btn-xs" id="btnResetBoard" data-i18n="btnReset" data-i18n-title="titleResetBoard" title="Restablecer valores del tablero">↺ Reset</button>
+            <button type="button" class="btn btn-secondary btn-xs" id="btnResetBoard" data-i18n="btnReset"
+              data-i18n-title="titleResetBoard" title="Restablecer valores del tablero">↺ Reset</button>
           </div>
         </div>
 
@@ -863,10 +951,12 @@
             <span data-i18n="sectionPiecesTitle">Piezas (Objetos)</span>
           </div>
           <div class="section-header-actions">
-            <button type="button" class="btn btn-secondary btn-xs" id="btnRotateAllPieces" data-i18n="btnRotateAll" data-i18n-title="titleRotateAll" title="Intercambiar ancho y largo de todas las piezas">
+            <button type="button" class="btn btn-secondary btn-xs" id="btnRotateAllPieces" data-i18n="btnRotateAll"
+              data-i18n-title="titleRotateAll" title="Intercambiar ancho y largo de todas las piezas">
               ↻ Girar 90°
             </button>
-            <button type="button" class="btn btn-secondary btn-xs" id="btnResetPieces" data-i18n="btnReset" data-i18n-title="titleResetPieces" title="Restablecer medidas de las piezas">
+            <button type="button" class="btn btn-secondary btn-xs" id="btnResetPieces" data-i18n="btnReset"
+              data-i18n-title="titleResetPieces" title="Restablecer medidas de las piezas">
               ↺ Reset
             </button>
           </div>
@@ -884,14 +974,6 @@
         </div>
 
         <div style="margin-top: 10px;">
-          <label class="toggle-row" for="fillBoardCheck">
-            <div>
-              <span data-i18n="fillBoardTitle">Rellenar tablero hasta completar</span>
-              <small data-i18n="fillBoardSub">Calcula automáticamente el máximo que cabe</small>
-            </div>
-            <input type="checkbox" id="fillBoardCheck" checked />
-          </label>
-
           <label class="toggle-row" for="optimizeSpaceCheck">
             <div>
               <span data-i18n="optimizeSpaceTitle">Optimizar espacio</span>
@@ -904,7 +986,11 @@
         <div class="grid-2" style="margin-top: 8px;">
           <div class="field">
             <label for="pieceCount" data-i18n="labelPieceCount">Cantidad a crear</label>
-            <input type="number" id="pieceCount" value="8" min="1" max="500" step="1" disabled />
+            <div class="input-with-btn">
+              <input type="number" id="pieceCount" value="8" min="1" max="500" step="1" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btnFillMax" data-i18n="btnFillMax"
+                data-i18n-title="titleFillMax" title="Poner la cantidad al máximo permitido">Máx.</button>
+            </div>
           </div>
           <div class="field">
             <label data-i18n="labelMaxCapacity">Capacidad máxima</label>
@@ -924,15 +1010,109 @@
           </div>
           <div class="section-header-actions">
             <span class="pill-badge pill-info" id="assignedSummaryPill">0 / 8 asig.</span>
-            <button type="button" class="btn btn-secondary btn-xs" id="btnResetImages" data-i18n="btnReset" data-i18n-title="titleResetImages" title="Eliminar todas las imágenes">↺ Reset</button>
+            <button type="button" class="btn btn-secondary btn-xs" id="btnResetImages" data-i18n="btnReset"
+              data-i18n-title="titleResetImages" title="Eliminar todas las imágenes">↺ Reset</button>
           </div>
         </div>
 
         <div class="dropzone" id="dropzone">
           <div class="dropzone-title" data-i18n="dropzoneTitle">+ Añadir imagen o varias imágenes a la vez</div>
-          <div class="dropzone-sub" data-i18n="dropzoneSub">Haz clic o arrastra PNG, JPG, SVG, WebP (ocuparán piezas sucesivas)</div>
+          <div class="dropzone-sub" data-i18n="dropzoneSub">Haz clic o arrastra PNG, JPG, SVG, WebP (ocuparán piezas
+            sucesivas)</div>
           <input type="file" id="imageFileInput" accept="image/*" multiple hidden />
         </div>
+
+        <details class="defaults-collapse" id="imageDefaultsCollapse">
+          <summary class="defaults-summary">
+            <span class="defaults-summary-left">
+              <span class="defaults-chevron">▸</span>
+              <span data-i18n="defaultsCollapseTitle">Opciones para nuevas imágenes</span>
+            </span>
+          </summary>
+          <div class="defaults-body">
+            <div class="field">
+              <label for="defFitMode" data-i18n="pieceFit">Ajuste en pieza</label>
+              <select id="defFitMode">
+                <option value="contain" selected data-i18n="fitContain">Ajustar (mantener proporción)</option>
+                <option value="stretch" data-i18n="fitStretch">Rellenar (deformar)</option>
+                <option value="cover" data-i18n="fitCover">Cubrir (recortar exceso)</option>
+              </select>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label data-i18n="alignHLabel">Alineación horizontal</label>
+                <div class="align-group" id="defAlignHGroup">
+                  <button type="button" class="align-btn" data-def-alignh="left" data-i18n="alignLeft"
+                    data-i18n-title="alignLeftTitle" title="Ajustar a la izquierda">Izquierda</button>
+                  <button type="button" class="align-btn active" data-def-alignh="center" data-i18n="alignCenter"
+                    data-i18n-title="alignCenterHTitle" title="Centrar horizontalmente">Centro</button>
+                  <button type="button" class="align-btn" data-def-alignh="right" data-i18n="alignRight"
+                    data-i18n-title="alignRightTitle" title="Ajustar a la derecha">Derecha</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label data-i18n="alignVLabel">Alineación vertical</label>
+                <div class="align-group" id="defAlignVGroup">
+                  <button type="button" class="align-btn" data-def-alignv="top" data-i18n="alignTop"
+                    data-i18n-title="alignTopTitle" title="Ajustar arriba">Arriba</button>
+                  <button type="button" class="align-btn active" data-def-alignv="middle" data-i18n="alignMiddle"
+                    data-i18n-title="alignCenterVTitle" title="Centrar verticalmente">Centro</button>
+                  <button type="button" class="align-btn" data-def-alignv="bottom" data-i18n="alignBottom"
+                    data-i18n-title="alignBottomTitle" title="Ajustar abajo">Abajo</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>
+                <span data-i18n="innerMargins">Márgenes interiores (mm)</span>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnDefSyncMargins"
+                  data-i18n="equalMarginsBtn" data-i18n-title="equalMarginsTitle"
+                  title="Igualar todos los márgenes al valor superior">
+                  Igualar 4 lados
+                </button>
+              </label>
+              <div class="grid-4">
+                <div class="field">
+                  <label style="font-size: 10px;" for="defMarginTop" data-i18n="marginTop">Sup.</label>
+                  <input type="number" id="defMarginTop" value="0" min="0" max="100" step="0.5" />
+                </div>
+                <div class="field">
+                  <label style="font-size: 10px;" for="defMarginBottom" data-i18n="marginBottom">Inf.</label>
+                  <input type="number" id="defMarginBottom" value="0" min="0" max="100" step="0.5" />
+                </div>
+                <div class="field">
+                  <label style="font-size: 10px;" for="defMarginLeft" data-i18n="marginLeft">Izq.</label>
+                  <input type="number" id="defMarginLeft" value="0" min="0" max="100" step="0.5" />
+                </div>
+                <div class="field">
+                  <label style="font-size: 10px;" for="defMarginRight" data-i18n="marginRight">Der.</label>
+                  <input type="number" id="defMarginRight" value="0" min="0" max="100" step="0.5" />
+                </div>
+              </div>
+            </div>
+
+            <div
+              style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 2px;">
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn btn-secondary btn-xs" id="btnDefRotate"
+                  data-i18n-title="rotateImgTitle" title="Rotar imagen 90°">
+                  ↻ Rotar (0°)
+                </button>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnDefFlip" data-i18n-title="flipImgTitle"
+                  title="Espejo horizontal">
+                  ⇄ Espejo
+                </button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-xs" id="btnResetImageDefaults" data-i18n="btnReset"
+                data-i18n-title="titleResetImageDefaults" title="Restablecer opciones por defecto">
+                ↺ Reset
+              </button>
+            </div>
+          </div>
+        </details>
 
         <div class="image-list" id="imageList"></div>
       </section>
@@ -1031,16 +1211,18 @@
           titleResetPieces: 'Restablecer medidas de las piezas',
           labelPieceWidth: 'Ancho pieza (cm)',
           labelPieceHeight: 'Largo pieza (cm)',
-          fillBoardTitle: 'Rellenar tablero hasta completar',
-          fillBoardSub: 'Calcula automáticamente el máximo que cabe',
           optimizeSpaceTitle: 'Optimizar espacio',
           optimizeSpaceSub: 'Respeta las piezas actuales y añade extras giradas 90°',
           labelPieceCount: 'Cantidad a crear',
+          btnFillMax: 'Máx.',
+          titleFillMax: 'Poner la cantidad al máximo permitido',
           labelMaxCapacity: 'Capacidad máxima',
           sectionImagesTitle: 'Imágenes y Asignación',
           titleResetImages: 'Eliminar todas las imágenes',
           dropzoneTitle: '+ Añadir imagen o varias imágenes a la vez',
           dropzoneSub: 'Haz clic o arrastra PNG, JPG, SVG, WebP (ocuparán piezas sucesivas)',
+          defaultsCollapseTitle: 'Opciones para nuevas imágenes',
+          titleResetImageDefaults: 'Restablecer opciones por defecto',
           togglePieceLines: 'Ver líneas de piezas',
           toggleRulers: 'Ver reglas (cm)',
           togglePieceNumbers: 'Ver nº de pieza',
@@ -1105,6 +1287,7 @@
           toastBoardReset: '↺ Área de impresión restablecida.',
           toastPiecesReset: '↺ Configuración de piezas restablecida.',
           toastImagesCleared: '↺ Imágenes eliminadas.',
+          toastImageDefaultsReset: '↺ Opciones por defecto restablecidas.',
           toastInvalidJson: '❌ El archivo seleccionado no es un JSON válido.',
           exportFilePrefix: 'laser-mosaico'
         },
@@ -1150,16 +1333,18 @@
           titleResetPieces: 'Reset piece settings',
           labelPieceWidth: 'Piece width (cm)',
           labelPieceHeight: 'Piece height (cm)',
-          fillBoardTitle: 'Fill bed to capacity',
-          fillBoardSub: 'Automatically calculates the maximum that fits',
           optimizeSpaceTitle: 'Optimize space',
           optimizeSpaceSub: 'Keeps current pieces and packs extra 90°-rotated ones',
           labelPieceCount: 'Quantity to create',
+          btnFillMax: 'Max',
+          titleFillMax: 'Set quantity to maximum allowed',
           labelMaxCapacity: 'Max capacity',
           sectionImagesTitle: 'Images & Assignment',
           titleResetImages: 'Remove all images',
           dropzoneTitle: '+ Add one or multiple images at once',
           dropzoneSub: 'Click or drag PNG, JPG, SVG, WebP (assigned to consecutive pieces)',
+          defaultsCollapseTitle: 'Options for new images',
+          titleResetImageDefaults: 'Reset default options',
           togglePieceLines: 'Show piece lines',
           toggleRulers: 'Show rulers (cm)',
           togglePieceNumbers: 'Show piece #',
@@ -1224,6 +1409,7 @@
           toastBoardReset: '↺ Laser bed area reset.',
           toastPiecesReset: '↺ Piece settings reset.',
           toastImagesCleared: '↺ Images cleared.',
+          toastImageDefaultsReset: '↺ Default image options reset.',
           toastInvalidJson: '❌ Selected file is not valid JSON.',
           exportFilePrefix: 'laser-mosaic'
         }
@@ -1233,7 +1419,7 @@
         try {
           const saved = localStorage.getItem(LANG_STORAGE_KEY);
           if (saved === 'es' || saved === 'en') return saved;
-        } catch (_) {}
+        } catch (_) { }
         const nav = (navigator.language || 'es').toLowerCase();
         return nav.startsWith('es') ? 'es' : 'en';
       }
@@ -1249,9 +1435,20 @@
       const DEFAULT_PIECES = {
         pieceWidth: 3,
         pieceHeight: 5,
-        fillBoard: true,
         optimizeSpace: false,
         requestedCount: 8
+      };
+
+      const DEFAULT_IMAGE_SETTINGS = {
+        fitMode: 'contain',
+        alignH: 'center',
+        alignV: 'middle',
+        marginTop: 0,
+        marginBottom: 0,
+        marginLeft: 0,
+        marginRight: 0,
+        rotation: 0,
+        flipH: false
       };
 
       // Application State
@@ -1259,6 +1456,7 @@
         lang: detectInitialLanguage(),
         ...DEFAULT_BOARD,
         ...DEFAULT_PIECES,
+        imageDefaults: { ...DEFAULT_IMAGE_SETTINGS },
         showPieceLines: true,
         showRulers: true,
         showPieceNumbers: true,
@@ -1277,6 +1475,24 @@
         return typeof entry === 'function' ? entry(params) : entry;
       }
 
+      function syncImageDefaultsUI() {
+        if (!els.defFitMode) return;
+        const d = state.imageDefaults;
+        els.defFitMode.value = d.fitMode;
+        els.defAlignHGroup.querySelectorAll('.align-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.defAlignh === d.alignH);
+        });
+        els.defAlignVGroup.querySelectorAll('.align-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.defAlignv === d.alignV);
+        });
+        els.defMarginTop.value = d.marginTop;
+        els.defMarginBottom.value = d.marginBottom;
+        els.defMarginLeft.value = d.marginLeft;
+        els.defMarginRight.value = d.marginRight;
+        els.btnDefRotate.textContent = t('rotateImgBtn', { deg: d.rotation });
+        els.btnDefFlip.textContent = t('flipImgBtn', { on: d.flipH });
+      }
+
       function applyTranslations() {
         document.documentElement.lang = state.lang;
         document.title = t('pageTitle');
@@ -1292,6 +1508,7 @@
             btn.classList.toggle('active', btn.dataset.lang === state.lang);
           });
         }
+        syncImageDefaultsUI();
       }
 
       function setLanguage(lang) {
@@ -1299,7 +1516,7 @@
         state.lang = lang;
         try {
           localStorage.setItem(LANG_STORAGE_KEY, lang);
-        } catch (_) {}
+        } catch (_) { }
         applyTranslations();
         recalculateGrid(true);
       }
@@ -1315,9 +1532,9 @@
         originSelector: document.getElementById('originSelector'),
         pieceWidth: document.getElementById('pieceWidth'),
         pieceHeight: document.getElementById('pieceHeight'),
-        fillBoardCheck: document.getElementById('fillBoardCheck'),
         optimizeSpaceCheck: document.getElementById('optimizeSpaceCheck'),
         pieceCount: document.getElementById('pieceCount'),
+        btnFillMax: document.getElementById('btnFillMax'),
         maxCapacityDisplay: document.getElementById('maxCapacityDisplay'),
         pieceWarning: document.getElementById('pieceWarning'),
         btnRotateAllPieces: document.getElementById('btnRotateAllPieces'),
@@ -1331,6 +1548,17 @@
         configFileInput: document.getElementById('configFileInput'),
         dropzone: document.getElementById('dropzone'),
         imageFileInput: document.getElementById('imageFileInput'),
+        defFitMode: document.getElementById('defFitMode'),
+        defAlignHGroup: document.getElementById('defAlignHGroup'),
+        defAlignVGroup: document.getElementById('defAlignVGroup'),
+        defMarginTop: document.getElementById('defMarginTop'),
+        defMarginBottom: document.getElementById('defMarginBottom'),
+        defMarginLeft: document.getElementById('defMarginLeft'),
+        defMarginRight: document.getElementById('defMarginRight'),
+        btnDefSyncMargins: document.getElementById('btnDefSyncMargins'),
+        btnDefRotate: document.getElementById('btnDefRotate'),
+        btnDefFlip: document.getElementById('btnDefFlip'),
+        btnResetImageDefaults: document.getElementById('btnResetImageDefaults'),
         imageList: document.getElementById('imageList'),
         assignedSummaryPill: document.getElementById('assignedSummaryPill'),
         showPieceLines: document.getElementById('showPieceLines'),
@@ -1505,6 +1733,8 @@
           els.maxCapacityDisplay.value = t('piecesCount', { count: 0 });
           els.pieceCount.max = 1;
           els.pieceCount.value = 0;
+          els.pieceCount.disabled = true;
+          els.btnFillMax.disabled = true;
           els.pieceWarning.textContent = t('pieceExceedsWarning');
           els.pieceWarning.classList.add('visible');
           syncImageQuantitiesWithBoard();
@@ -1521,23 +1751,17 @@
 
         els.maxCapacityDisplay.value = t('piecesCount', { count: maxCapacity });
         els.pieceCount.max = Math.max(1, maxCapacity);
+        els.pieceCount.disabled = false;
+        els.btnFillMax.disabled = false;
 
-        let targetCount = maxCapacity;
-        if (state.fillBoard) {
+        if (state.requestedCount > maxCapacity) {
           state.requestedCount = maxCapacity;
-          els.pieceCount.value = maxCapacity;
-          els.pieceCount.disabled = true;
-        } else {
-          els.pieceCount.disabled = false;
-          if (state.requestedCount > maxCapacity) {
-            state.requestedCount = maxCapacity;
-          }
-          if (state.requestedCount < 1) {
-            state.requestedCount = 1;
-          }
-          els.pieceCount.value = state.requestedCount;
-          targetCount = state.requestedCount;
         }
+        if (state.requestedCount < 1) {
+          state.requestedCount = 1;
+        }
+        els.pieceCount.value = state.requestedCount;
+        const targetCount = state.requestedCount;
 
         const previousCells = preserveManualRotations ? [...state.cells] : [];
         const newCells = [];
@@ -1668,15 +1892,7 @@
                     imgEl: entry.imgEl,
                     naturalWidth: entry.imgEl.naturalWidth || 500,
                     naturalHeight: entry.imgEl.naturalHeight || 500,
-                    fitMode: 'contain',
-                    alignH: 'center',
-                    alignV: 'middle',
-                    marginTop: 1,
-                    marginBottom: 1,
-                    marginLeft: 1,
-                    marginRight: 1,
-                    rotation: 0,
-                    flipH: false,
+                    ...state.imageDefaults,
                     count: initialCount
                   });
                 });
@@ -2336,10 +2552,10 @@
           pieces: {
             pieceWidth: state.pieceWidth,
             pieceHeight: state.pieceHeight,
-            fillBoard: state.fillBoard,
             optimizeSpace: state.optimizeSpace,
             requestedCount: state.requestedCount
           },
+          imageDefaults: { ...state.imageDefaults },
           viewAndExport: {
             showPieceLines: state.showPieceLines,
             showRulers: state.showRulers,
@@ -2382,9 +2598,26 @@
 
         state.pieceWidth = clampPositive(cfg.pieces.pieceWidth, DEFAULT_PIECES.pieceWidth);
         state.pieceHeight = clampPositive(cfg.pieces.pieceHeight, DEFAULT_PIECES.pieceHeight);
-        state.fillBoard = Boolean(cfg.pieces.fillBoard);
         state.optimizeSpace = Boolean(cfg.pieces.optimizeSpace);
-        state.requestedCount = Math.max(1, parseInt(cfg.pieces.requestedCount, 10) || 1);
+        state.requestedCount = cfg.pieces.fillBoard
+          ? Math.max(1, generateOptimalCells().length)
+          : Math.max(1, parseInt(cfg.pieces.requestedCount, 10) || 1);
+
+        if (cfg.imageDefaults) {
+          state.imageDefaults = {
+            fitMode: cfg.imageDefaults.fitMode || DEFAULT_IMAGE_SETTINGS.fitMode,
+            alignH: cfg.imageDefaults.alignH || DEFAULT_IMAGE_SETTINGS.alignH,
+            alignV: cfg.imageDefaults.alignV || DEFAULT_IMAGE_SETTINGS.alignV,
+            marginTop: clampNonNegative(cfg.imageDefaults.marginTop, DEFAULT_IMAGE_SETTINGS.marginTop),
+            marginBottom: clampNonNegative(cfg.imageDefaults.marginBottom, DEFAULT_IMAGE_SETTINGS.marginBottom),
+            marginLeft: clampNonNegative(cfg.imageDefaults.marginLeft, DEFAULT_IMAGE_SETTINGS.marginLeft),
+            marginRight: clampNonNegative(cfg.imageDefaults.marginRight, DEFAULT_IMAGE_SETTINGS.marginRight),
+            rotation: cfg.imageDefaults.rotation || 0,
+            flipH: Boolean(cfg.imageDefaults.flipH)
+          };
+        } else {
+          state.imageDefaults = { ...DEFAULT_IMAGE_SETTINGS };
+        }
 
         if (cfg.viewAndExport) {
           state.showPieceLines = cfg.viewAndExport.showPieceLines ?? true;
@@ -2418,13 +2651,13 @@
               imgEl,
               naturalWidth: imgEl.naturalWidth || raw.naturalWidth || 500,
               naturalHeight: imgEl.naturalHeight || raw.naturalHeight || 500,
-              fitMode: raw.fitMode || 'contain',
-              alignH: raw.alignH || 'center',
-              alignV: raw.alignV || 'middle',
-              marginTop: clampNonNegative(raw.marginTop, 1),
-              marginBottom: clampNonNegative(raw.marginBottom, 1),
-              marginLeft: clampNonNegative(raw.marginLeft, 1),
-              marginRight: clampNonNegative(raw.marginRight, 1),
+              fitMode: raw.fitMode || DEFAULT_IMAGE_SETTINGS.fitMode,
+              alignH: raw.alignH || DEFAULT_IMAGE_SETTINGS.alignH,
+              alignV: raw.alignV || DEFAULT_IMAGE_SETTINGS.alignV,
+              marginTop: clampNonNegative(raw.marginTop, DEFAULT_IMAGE_SETTINGS.marginTop),
+              marginBottom: clampNonNegative(raw.marginBottom, DEFAULT_IMAGE_SETTINGS.marginBottom),
+              marginLeft: clampNonNegative(raw.marginLeft, DEFAULT_IMAGE_SETTINGS.marginLeft),
+              marginRight: clampNonNegative(raw.marginRight, DEFAULT_IMAGE_SETTINGS.marginRight),
               rotation: raw.rotation || 0,
               flipH: Boolean(raw.flipH),
               count: Math.max(0, parseInt(raw.count, 10) || 1)
@@ -2459,9 +2692,9 @@
 
         els.pieceWidth.value = state.pieceWidth;
         els.pieceHeight.value = state.pieceHeight;
-        els.fillBoardCheck.checked = state.fillBoard;
         els.optimizeSpaceCheck.checked = state.optimizeSpace;
         els.pieceCount.value = state.requestedCount;
+        syncImageDefaultsUI();
 
         els.showPieceLines.checked = state.showPieceLines;
         els.showRulers.checked = state.showRulers;
@@ -2550,14 +2783,23 @@
         recalculateGrid(false);
       });
 
-      els.fillBoardCheck.addEventListener('change', (e) => {
-        state.fillBoard = e.target.checked;
+      els.optimizeSpaceCheck.addEventListener('change', (e) => {
+        const prevMax = generateOptimalCells().length;
+        const wasAtMax = prevMax > 0 && state.requestedCount >= prevMax;
+        state.optimizeSpace = e.target.checked;
+        if (state.optimizeSpace && wasAtMax) {
+          const nextMax = generateOptimalCells().length;
+          if (nextMax > 0) state.requestedCount = nextMax;
+        }
         recalculateGrid(true);
       });
 
-      els.optimizeSpaceCheck.addEventListener('change', (e) => {
-        state.optimizeSpace = e.target.checked;
-        recalculateGrid(true);
+      els.btnFillMax.addEventListener('click', () => {
+        const maxCapacity = generateOptimalCells().length;
+        if (maxCapacity > 0) {
+          state.requestedCount = maxCapacity;
+          recalculateGrid(true);
+        }
       });
 
       els.pieceCount.addEventListener('input', (e) => {
@@ -2566,6 +2808,10 @@
           state.requestedCount = val;
           recalculateGrid(true);
         }
+      });
+
+      els.pieceCount.addEventListener('blur', () => {
+        els.pieceCount.value = state.requestedCount;
       });
 
       els.btnRotateAllPieces.addEventListener('click', () => {
@@ -2598,6 +2844,60 @@
         updateStats();
         renderPreview();
         showToast(t('toastImagesCleared'));
+      });
+
+      // Default Options for New Images
+      els.defFitMode.addEventListener('change', (e) => {
+        state.imageDefaults.fitMode = e.target.value;
+      });
+
+      els.defAlignHGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-def-alignh]');
+        if (!btn) return;
+        state.imageDefaults.alignH = btn.dataset.defAlignh;
+        syncImageDefaultsUI();
+      });
+
+      els.defAlignVGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-def-alignv]');
+        if (!btn) return;
+        state.imageDefaults.alignV = btn.dataset.defAlignv;
+        syncImageDefaultsUI();
+      });
+
+      [
+        ['defMarginTop', 'marginTop'],
+        ['defMarginBottom', 'marginBottom'],
+        ['defMarginLeft', 'marginLeft'],
+        ['defMarginRight', 'marginRight']
+      ].forEach(([elKey, prop]) => {
+        els[elKey].addEventListener('input', (e) => {
+          state.imageDefaults[prop] = clampNonNegative(e.target.value, 0);
+        });
+      });
+
+      els.btnDefSyncMargins.addEventListener('click', () => {
+        const m = state.imageDefaults.marginTop;
+        state.imageDefaults.marginBottom = m;
+        state.imageDefaults.marginLeft = m;
+        state.imageDefaults.marginRight = m;
+        syncImageDefaultsUI();
+      });
+
+      els.btnDefRotate.addEventListener('click', () => {
+        state.imageDefaults.rotation = (state.imageDefaults.rotation + 90) % 360;
+        syncImageDefaultsUI();
+      });
+
+      els.btnDefFlip.addEventListener('click', () => {
+        state.imageDefaults.flipH = !state.imageDefaults.flipH;
+        syncImageDefaultsUI();
+      });
+
+      els.btnResetImageDefaults.addEventListener('click', () => {
+        state.imageDefaults = { ...DEFAULT_IMAGE_SETTINGS };
+        syncImageDefaultsUI();
+        showToast(t('toastImageDefaultsReset'));
       });
 
       // Save / Load / Export / Import Configuration
@@ -2791,4 +3091,5 @@
     })();
   </script>
 </body>
+
 </html>
